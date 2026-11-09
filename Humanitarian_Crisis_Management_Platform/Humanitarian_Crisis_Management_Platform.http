@@ -1,0 +1,6 @@
+@Humanitarian_Crisis_Management_Platform_HostAddress = http://localhost:5089
+
+GET {{Humanitarian_Crisis_Management_Platform_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
