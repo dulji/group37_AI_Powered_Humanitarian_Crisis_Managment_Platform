@@ -17,11 +17,13 @@ public class OutboxMessagePublisher : IMessagePublisher
         _repository = repository;
     }
 
-    public Task PublishAsync<T>(string eventType, T payload, CancellationToken cancellationToken = default)
+    public Task PublishAsync<T>(string eventType, T payload, CancellationToken cancellationToken = default,
+        Guid? eventId = null)
         where T : class
     {
         var message = new OutboxMessage
         {
+            EventId = eventId ?? Guid.NewGuid(),
             EventType = eventType,
             Payload = JsonSerializer.Serialize(payload),
             Status = "Pending"

@@ -6,5 +6,6 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
 
 public interface IMessagePublisher
 {
-    Task PublishAsync<T>(string eventType, T payload, CancellationToken cancellationToken = default) where T : class;
+    Task PublishAsync<T>(string eventType, T payload, CancellationToken cancellationToken = default,
+        Guid? eventId = null) where T : class;
 }
