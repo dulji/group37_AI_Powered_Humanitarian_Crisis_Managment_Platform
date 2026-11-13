@@ -1,3 +1,5 @@
+using Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
+using Humanitarian_Crisis_Management_Platform.Infrastructure.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,8 +13,12 @@ public static class MessagingModuleExtensions
 {
     public static IServiceCollection AddMessagingModule(this IServiceCollection services, IConfiguration configuration)
     {
+        // Outbox: "drop a note in the mailbox"
+        // Scoped, so they share the same DbContext (and the same transaction) as the calling service
+        services.AddScoped<IOutboxMessageRepository, OutboxMessageRepository>();
+        services.AddScoped<IMessagePublisher, OutboxMessagePublisher>();
+
         // Member 4: Register your background workers, outbox processor, and external service adapters here
         return services;
     }
 }
-
