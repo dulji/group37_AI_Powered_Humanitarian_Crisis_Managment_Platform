@@ -17,6 +17,7 @@ public static class MessagingModuleExtensions
         // Scoped, so they share the same DbContext (and the same transaction) as the calling service
         services.AddScoped<IOutboxMessageRepository, OutboxMessageRepository>();
         services.AddScoped<IMessagePublisher, OutboxMessagePublisher>();
+        services.AddScoped<IOutboxEventProcessor, StubOutboxEventProcessor>();
 
         // Member 4: Register your background workers, outbox processor, and external service adapters here
         return services;
