@@ -15,6 +15,13 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<GeocodedLocation> GeocodedLocations => Set<GeocodedLocation>();
 
+    // Member 3: shelters, resources, inventory, and allocations
+    public DbSet<Shelter> Shelters => Set<Shelter>();
+    public DbSet<Resource> Resources => Set<Resource>();
+    public DbSet<InventoryRecord> InventoryRecords => Set<InventoryRecord>();
+    public DbSet<ShelterAllocation> ShelterAllocations => Set<ShelterAllocation>();
+    public DbSet<ResourceAssignment> ResourceAssignments => Set<ResourceAssignment>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
