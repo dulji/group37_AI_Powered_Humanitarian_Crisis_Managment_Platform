@@ -6,22 +6,22 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Features.Assistanc
 public class CreateAssistanceRequestDto
 {
     [Required]
+    public Guid CitizenId { get; set; }
+
+    [Required]
     public Guid CrisisEventId { get; set; }
 
     [Required]
-    [MaxLength(150)]
-    public string RequesterName { get; set; } = string.Empty;
+    [MaxLength(100)]
+    public string Category { get; set; } = string.Empty;
 
     [Required]
-    [MaxLength(20)]
-    public string ContactNumber { get; set; } = string.Empty;
+    [MaxLength(50)]
+    public string Urgency { get; set; } = string.Empty; 
 
     [Required]
-    [MaxLength(500)]
+    [MaxLength(1000)]
     public string Description { get; set; } = string.Empty;
-
-    [Required]
-    public string AssistanceType { get; set; } = string.Empty; // උදා: Food, Medical, Shelter
 
     public double Latitude { get; set; }
     public double Longitude { get; set; }

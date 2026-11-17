@@ -1,8 +1,11 @@
-﻿using Humanitarian_Crisis_Management_Platform.Application.Features.AssistanceRequests.DTOs;
+﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Humanitarian_Crisis_Management_Platform.Application.Features.AssistanceRequests;
+using Humanitarian_Crisis_Management_Platform.Application.Features.AssistanceRequests.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Humanitarian_Crisis_Management_Platform.Api.Controllers;
+namespace Humanitarian_Crisis_Management_Platform.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -15,11 +18,11 @@ public class AssistanceRequestsController : ControllerBase
         _assistanceRequestService = assistanceRequestService;
     }
 
-    [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateAssistanceRequestDto createDto, CancellationToken cancellationToken)
+    [HttpGet]
+    public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
-        // මෙතැනට Service එක හරහා request එක save කරන logic එක ලියන්න පුළුවන්
-        return Ok(new { Message = "Assistance request created successfully." });
+        var results = await _assistanceRequestService.GetAllRequestsAsync(cancellationToken);
+        return Ok(results);
     }
 
     [HttpGet("{id:guid}")]
@@ -31,5 +34,12 @@ public class AssistanceRequestsController : ControllerBase
             return NotFound();
         }
         return Ok(result);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateAssistanceRequestDto createDto, CancellationToken cancellationToken)
+    {
+        var createdId = await _assistanceRequestService.CreateRequestAsync(createDto, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = createdId }, new { Id = createdId, Message = "Assistance request created successfully." });
     }
 }
