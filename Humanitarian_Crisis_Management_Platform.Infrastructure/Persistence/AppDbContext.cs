@@ -14,6 +14,11 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<GeocodedLocation> GeocodedLocations => Set<GeocodedLocation>();
+    
+    // ---- Member 5: Citizen Portal & Alerts ----
+    public DbSet<CitizenProfile> CitizenProfiles => Set<CitizenProfile>();
+    public DbSet<PublicAlert> PublicAlerts => Set<PublicAlert>();
+    public DbSet<Feedback> Feedbacks => Set<Feedback>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
