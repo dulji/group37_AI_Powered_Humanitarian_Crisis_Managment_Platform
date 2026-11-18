@@ -1,4 +1,5 @@
 using Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
+using Humanitarian_Crisis_Management_Platform.Infrastructure.Ai;
 using Humanitarian_Crisis_Management_Platform.Infrastructure.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,7 @@ public static class MessagingModuleExtensions
         services.AddScoped<IOutboxMessageRepository, OutboxMessageRepository>();
         services.AddScoped<IMessagePublisher, OutboxMessagePublisher>();
         services.AddScoped<IOutboxEventProcessor, StubOutboxEventProcessor>();
+        services.AddScoped<IRequestScoringService, RuleBasedScoringService>();
 
         // Member 4: Register your background workers, outbox processor, and external service adapters here
         return services;
