@@ -10,6 +10,7 @@ public class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage
     {
         builder.ToTable("OutboxMessages");
         builder.HasKey(x => x.Id);
+        builder.HasIndex(x => x.EventId).IsUnique();
         builder.Property(x => x.EventType).IsRequired().HasMaxLength(200);
         builder.Property(x => x.Payload).IsRequired();
         builder.Property(x => x.Status).IsRequired().HasMaxLength(30);

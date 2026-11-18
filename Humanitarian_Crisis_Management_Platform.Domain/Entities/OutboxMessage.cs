@@ -4,6 +4,8 @@ namespace Humanitarian_Crisis_Management_Platform.Domain.Entities;
 
 public class OutboxMessage : BaseEntity
 {
+    // Stable across retries so downstream processing can be idempotent.
+    public Guid EventId { get; set; } = Guid.NewGuid();
     public string EventType { get; set; } = string.Empty;
     public string Payload { get; set; } = string.Empty;
     public DateTime? ProcessedAt { get; set; }
