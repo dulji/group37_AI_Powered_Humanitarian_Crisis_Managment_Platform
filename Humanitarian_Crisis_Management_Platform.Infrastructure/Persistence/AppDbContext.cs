@@ -20,6 +20,15 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<PublicAlert> PublicAlerts => Set<PublicAlert>();
     public DbSet<Feedback> Feedbacks => Set<Feedback>();
 
+    // ---- Member 6: volunteers, donors, campaigns ----
+    public DbSet<Volunteer> Volunteers => Set<Volunteer>();
+    public DbSet<VolunteerSkill> VolunteerSkills => Set<VolunteerSkill>();
+    public DbSet<VolunteerAvailability> VolunteerAvailabilities => Set<VolunteerAvailability>();
+    public DbSet<VolunteerTask> VolunteerTasks => Set<VolunteerTask>();
+    public DbSet<Donor> Donors => Set<Donor>();
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
+    public DbSet<Donation> Donations => Set<Donation>();
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
