@@ -15,6 +15,15 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<GeocodedLocation> GeocodedLocations => Set<GeocodedLocation>();
 
+    // ---- Member 6: volunteers, donors, campaigns ----
+    public DbSet<Volunteer> Volunteers => Set<Volunteer>();
+    public DbSet<VolunteerSkill> VolunteerSkills => Set<VolunteerSkill>();
+    public DbSet<VolunteerAvailability> VolunteerAvailabilities => Set<VolunteerAvailability>();
+    public DbSet<VolunteerTask> VolunteerTasks => Set<VolunteerTask>();
+    public DbSet<Donor> Donors => Set<Donor>();
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
+    public DbSet<Donation> Donations => Set<Donation>();
+    
     // Member 3: shelters, resources, inventory, and allocations
     public DbSet<Shelter> Shelters => Set<Shelter>();
     public DbSet<Resource> Resources => Set<Resource>();
