@@ -4,6 +4,7 @@ using Humanitarian_Crisis_Management_Platform.Application.Common.Exceptions;
 using Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
 using Humanitarian_Crisis_Management_Platform.Application.Features.Auth.DTOs;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Humanitarian_Crisis_Management_Platform.Controllers;
@@ -43,6 +44,7 @@ public class AuthController : ControllerBase
     /// Authenticates a user with email and password and returns access/refresh tokens.
     /// </summary>
     [HttpPost("login")]
+    [EnableRateLimiting("auth-login-policy")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
