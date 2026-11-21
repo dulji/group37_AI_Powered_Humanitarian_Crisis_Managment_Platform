@@ -21,6 +21,7 @@ public static class IdentityModuleExtensions
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IOrganisationService, OrganisationService>();
 
         // 2. Read JWT Settings from appsettings.json
         var jwtSecret = configuration["Jwt:SecretKey"] 
