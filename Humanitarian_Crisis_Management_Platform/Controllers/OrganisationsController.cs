@@ -56,7 +56,7 @@ public class OrganisationsController : ControllerBase
     /// Creates a new relief organisation. Restricted to Platform Administrators.
     /// </summary>
     [HttpPost]
-    [Authorize(Roles = "PlatformAdmin")]
+    [Authorize(Roles = "SuperAdmin")]
     [ProducesResponseType(typeof(OrganisationResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -77,7 +77,7 @@ public class OrganisationsController : ControllerBase
     /// Updates an organisation. Restricted to Platform Administrators or Organisation Administrators.
     /// </summary>
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "PlatformAdmin,OrganisationAdmin")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     [ProducesResponseType(typeof(OrganisationResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -103,7 +103,7 @@ public class OrganisationsController : ControllerBase
     /// Deactivates an organisation (soft delete). Restricted to Platform Administrators.
     /// </summary>
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles = "PlatformAdmin")]
+    [Authorize(Roles = "SuperAdmin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
