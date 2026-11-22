@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using Humanitarian_Crisis_Management_Platform.Infrastructure;
 using Humanitarian_Crisis_Management_Platform.Infrastructure.Modules;
 using Humanitarian_Crisis_Management_Platform.Middleware;
+using Humanitarian_Crisis_Management_Platform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
@@ -87,5 +88,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<DbInitializer>();
+    await seeder.SeedAsync();
+}
 
 app.Run();
