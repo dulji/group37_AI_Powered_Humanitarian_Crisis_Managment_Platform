@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Humanitarian_Crisis_Management_Platform.UnitTests/Humanitarian_Crisis_Management_Platform.UnitTests.csproj" />
   <Project Path="Humanitarian_Crisis_Management_Platform.Worker/Humanitarian_Crisis_Management_Platform.Worker.csproj" />
   <Project Path="Humanitarian_Crisis_Management_Platform/Humanitarian_Crisis_Management_Platform.csproj" />
   <Project Path="Humanitarian_Crisis_Management_Platform.Domain/Humanitarian_Crisis_Management_Platform.Domain.csproj" />
