@@ -11,6 +11,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 // 1. Add Controllers
 builder.Services.AddControllers();
+// 1.1 Add CORS Policy for React Frontend
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173", "http://localhost:3000")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
 
 // 2. Configure OpenAPI with JWT Bearer Security Scheme
 builder.Services.AddOpenApi(options =>
@@ -81,6 +92,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("AllowFrontend");
 
 // 8. Pipeline Order: Rate Limiter -> Authentication -> Authorization
 app.UseRateLimiter();
