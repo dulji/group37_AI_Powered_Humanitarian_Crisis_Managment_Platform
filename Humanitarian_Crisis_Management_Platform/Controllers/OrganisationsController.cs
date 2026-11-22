@@ -25,6 +25,7 @@ public class OrganisationsController : ControllerBase
     /// <summary>
     /// Retrieves all organisations. Accessible by any authenticated user.
     /// </summary>
+    [AllowAnonymous]
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<OrganisationResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
