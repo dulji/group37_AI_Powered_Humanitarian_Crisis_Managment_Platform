@@ -1,9 +1,11 @@
 using Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
 using Humanitarian_Crisis_Management_Platform.Infrastructure.Ai;
 using Humanitarian_Crisis_Management_Platform.Infrastructure.Messaging;
+using Humanitarian_Crisis_Management_Platform.Infrastructure.Notifications;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
+using Microsoft.Extensions.Logging;
 
 namespace Humanitarian_Crisis_Management_Platform.Infrastructure.Modules;
 
@@ -20,6 +22,8 @@ public static class MessagingModuleExtensions
         services.AddScoped<IOutboxMessageRepository, OutboxMessageRepository>();
         services.AddScoped<IMessagePublisher, OutboxMessagePublisher>();
         services.AddScoped<IOutboxEventProcessor, StubOutboxEventProcessor>();
+
+        // AI scoring: Gemini first, rule-based fallback if it fails
         services.AddSingleton(new GeminiOptions
         {
             ApiKey = configuration["Gemini:ApiKey"] ?? string.Empty,
@@ -34,7 +38,26 @@ public static class MessagingModuleExtensions
                 options.Retry.MaxRetryAttempts = 2;
             });
         services.AddScoped<IRequestScoringService, ResilientScoringService>();
-        // Member 4: Register your background workers, outbox processor, and external service adapters here
+
+        // Notifications: email at most once per event
+        var smtpPort = int.TryParse(configuration["Smtp:Port"], out var parsedPort) ? parsedPort : 587;
+        services.AddSingleton(new SmtpOptions
+        {
+            Host = configuration["Smtp:Host"] ?? string.Empty,
+            Port = smtpPort,
+            User = configuration["Smtp:User"] ?? string.Empty,
+            Password = configuration["Smtp:Password"] ?? string.Empty,
+            From = configuration["Smtp:From"] ?? "noreply@humanitarian.local"
+        });
+        services.AddScoped<IEmailSender>(sp =>
+        {
+            var options = sp.GetRequiredService<SmtpOptions>();
+            return string.IsNullOrWhiteSpace(options.Host)
+                ? new LoggingEmailSender(sp.GetRequiredService<ILogger<LoggingEmailSender>>())
+                : new SmtpEmailSender(options);
+        });
+        services.AddScoped<INotificationService, NotificationService>();
+
         return services;
     }
 }
