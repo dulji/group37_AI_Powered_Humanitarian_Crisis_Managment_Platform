@@ -58,6 +58,19 @@ public static class MessagingModuleExtensions
         });
         services.AddScoped<INotificationService, NotificationService>();
 
+                // Maps: Nominatim with timeout and retries; null result if it is down
+        services.AddHttpClient<IGeocodingService, NominatimGeocodingService>(client =>
+            {
+                client.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("HumanitarianCrisisPlatform-StudentProject/1.0");
+            })
+            .AddStandardResilienceHandler(options =>
+            {
+                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(5);
+                options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(12);
+                options.Retry.MaxRetryAttempts = 2;
+            });
+
         return services;
     }
 }

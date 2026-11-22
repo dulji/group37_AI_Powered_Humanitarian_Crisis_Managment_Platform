@@ -9,15 +9,18 @@ public class StubOutboxEventProcessor : IOutboxEventProcessor
 {
     private readonly IRequestScoringService _scoring;
     private readonly INotificationService _notifications;
+    private readonly IGeocodingService _geocoding;
     private readonly ILogger<StubOutboxEventProcessor> _logger;
 
     public StubOutboxEventProcessor(
         IRequestScoringService scoring,
         INotificationService notifications,
+        IGeocodingService geocoding,
         ILogger<StubOutboxEventProcessor> logger)
     {
         _scoring = scoring;
         _notifications = notifications;
+        _geocoding = geocoding;
         _logger = logger;
     }
 
@@ -32,6 +35,16 @@ public class StubOutboxEventProcessor : IOutboxEventProcessor
                 _logger.LogInformation(
                     "Scored request: {Category}, urgency {Urgency}, confidence {Confidence:0.00}, source {Source}. {Rationale}",
                     score.Category, score.Urgency, score.Confidence, score.Source, score.Rationale);
+
+                var address = ReadString(message.Payload, "address");
+                if (address is not null)
+                {
+                    var point = await _geocoding.GeocodeAsync(address, null, ct);
+                    if (point is null)
+                    {
+                        _logger.LogWarning("Location unknown for '{Address}'; continuing without coordinates", address);
+                    }
+                }
 
                 var email = ReadString(message.Payload, "email");
                 if (email is not null)
