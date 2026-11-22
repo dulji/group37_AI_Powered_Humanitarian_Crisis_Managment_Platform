@@ -11,23 +11,13 @@ namespace Humanitarian_Crisis_Management_Platform.Infrastructure.Persistence.Con
     {
         public void Configure(EntityTypeBuilder<Shelter> builder)
         {
-            builder.ToTable("Shelters");
-
-            builder.HasKey(x => x.Id);
-
-            builder.Property(x => x.Name)
-                .IsRequired()
-                .HasMaxLength(200);
-
-            builder.Property(x => x.Address)
-                .IsRequired()
-                .HasMaxLength(500);
-
-            builder.Property(x => x.Facilities)
-                .HasMaxLength(1000);
-
-            builder.HasIndex(x => x.IsActive);
+            builder.Property(s => s.RowVersion)
+                .IsRowVersion();
         }
+
+
+
+
 
 
 

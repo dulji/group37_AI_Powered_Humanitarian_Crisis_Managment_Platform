@@ -6,6 +6,7 @@ using Humanitarian_Crisis_Management_Platform.Application.Shelters.DTOs;
 using Humanitarian_Crisis_Management_Platform.Application.Shelters.Interfaces;
 using Humanitarian_Crisis_Management_Platform.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Humanitarian_Crisis_Management_Platform.Application.Common.Exceptions;
 
 namespace Humanitarian_Crisis_Management_Platform.Application.Shelters.Services
 {
@@ -66,10 +67,17 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Shelters.Services
             Guid id, UpdateShelterDto dto)
         {
             var shelter = await _dbContext.Shelters
-                .FirstOrDefaultAsync(s => s.Id == id && s.IsActive);
+        .FirstOrDefaultAsync(s => s.Id == id && s.IsActive);
 
             if (shelter == null)
                 return null;
+
+            // Prevent capacity from being lower than current occupancy
+            if (dto.Capacity < shelter.CurrentOccupancy)
+            {
+                throw new BadRequestException(
+                    "Shelter capacity cannot be less than current occupancy.");
+            }
 
             shelter.Name = dto.Name;
             shelter.Address = dto.Address;

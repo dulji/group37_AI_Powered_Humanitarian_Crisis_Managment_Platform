@@ -24,5 +24,8 @@ namespace Humanitarian_Crisis_Management_Platform.Domain.Entities
         public bool IsAccessible { get; set; }
 
         public bool IsActive { get; set; } = true;
+
+        // SQL Server concurrency control
+        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
     }
 }

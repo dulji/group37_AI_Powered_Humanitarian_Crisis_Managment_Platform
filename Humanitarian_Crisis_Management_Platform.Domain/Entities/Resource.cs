@@ -20,5 +20,7 @@ namespace Humanitarian_Crisis_Management_Platform.Domain.Entities
         public int MinimumStockLevel { get; set; }
 
         public bool IsActive { get; set; } = true;
+
+        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
     }
 }
