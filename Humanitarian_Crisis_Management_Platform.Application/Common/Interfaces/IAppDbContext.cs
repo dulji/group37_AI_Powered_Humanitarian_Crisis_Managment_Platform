@@ -12,6 +12,8 @@ public interface IAppDbContext
     DbSet<InventoryRecord> InventoryRecords { get; }
     DbSet<ShelterAllocation> ShelterAllocations { get; }
     DbSet<ResourceAssignment> ResourceAssignments { get; }
+
+    DbSet<PartnerResourceRequest> PartnerResourceRequests { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 

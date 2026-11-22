@@ -124,6 +124,14 @@ namespace Humanitarian_Crisis_Management_Platform.Controllers
             return Ok(resource);
         }
 
+        // GET: api/Resources/{id}/history
+        [HttpGet("{id:guid}/history")]
+        public async Task<IActionResult> GetInventoryHistory(Guid id)
+        {
+            var history = await _resourceService.GetInventoryHistoryAsync(id);
+            return Ok(history);
+        }
+
 
     }
 }

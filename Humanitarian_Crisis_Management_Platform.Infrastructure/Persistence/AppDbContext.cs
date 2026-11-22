@@ -31,6 +31,9 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<ShelterAllocation> ShelterAllocations => Set<ShelterAllocation>();
     public DbSet<ResourceAssignment> ResourceAssignments => Set<ResourceAssignment>();
 
+    public DbSet<PartnerResourceRequest> PartnerResourceRequests
+    => Set<PartnerResourceRequest>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

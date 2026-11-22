@@ -25,6 +25,7 @@ public static class ShelterModuleExtensions
         // Member 3: Register Resource services
         services.AddScoped<IResourceService, ResourceService>();
         services.AddScoped<IResourceAssignmentService, ResourceAssignmentService>();
+        services.AddScoped<IPartnerResourceRequestService, PartnerResourceRequestService>();
 
         // Member 3: Register Allocation services
         services.AddScoped<IAllocationService, AllocationService>();

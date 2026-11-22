@@ -217,6 +217,32 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
             return MapToDto(resource);
         }
 
+        // Get inventory transaction history for a resource
+        public async Task<IEnumerable<InventoryRecordResponseDto>> GetInventoryHistoryAsync(Guid resourceId)
+        {
+            var resourceExists = await _dbContext.Resources
+                .AnyAsync(r => r.Id == resourceId && r.IsActive);
+
+            if (!resourceExists)
+                throw new BadRequestException("Resource not found.");
+
+            var history = await _dbContext.InventoryRecords
+                .Where(i => i.ResourceId == resourceId)
+                .AsNoTracking()
+                .OrderByDescending(i => i.CreatedAt)
+                .ToListAsync();
+
+            return history.Select(i => new InventoryRecordResponseDto
+            {
+                Id = i.Id,
+                ResourceId = i.ResourceId,
+                TransactionType = i.TransactionType,
+                Quantity = i.Quantity,
+                Notes = i.Notes,
+                CreatedAt = i.CreatedAt
+            });
+        }
+
         // Convert Resource entity to Response DTO
         private static ResourceResponseDto MapToDto(Resource resource)
         {

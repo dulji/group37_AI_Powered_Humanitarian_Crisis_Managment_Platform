@@ -14,6 +14,8 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Interfac
 
         Task<IEnumerable<ResourceResponseDto>> GetAlternativeResourcesAsync(Guid resourceId);
 
+        Task<IEnumerable<InventoryRecordResponseDto>> GetInventoryHistoryAsync(Guid resourceId);
+
         Task<ResourceResponseDto?> GetResourceByIdAsync(Guid id);
 
         Task<ResourceResponseDto> CreateResourceAsync(CreateResourceDto dto);
@@ -25,5 +27,9 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Interfac
         Task<ResourceResponseDto> AddStockAsync(Guid resourceId, int quantity, string notes);
 
         Task<ResourceResponseDto> DispatchStockAsync(Guid resourceId, int quantity, string notes);
+
+        
+
+
     }
 }
