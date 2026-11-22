@@ -23,6 +23,12 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
             Guid requestId,
             int quantity)
         {
+            if (resourceId == Guid.Empty)
+                throw new BadRequestException("A valid resource ID is required.");
+
+            if (requestId == Guid.Empty)
+                throw new BadRequestException("A valid request ID is required.");
+
             if (quantity <= 0)
                 throw new BadRequestException(
                     "Assignment quantity must be greater than zero.");
@@ -69,6 +75,9 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
         public async Task<IEnumerable<ResourceAssignment>>
             GetAssignmentsByRequestAsync(Guid requestId)
         {
+            if (requestId == Guid.Empty)
+                throw new BadRequestException("A valid request ID is required.");
+
             return await _dbContext.ResourceAssignments
                 .AsNoTracking()
                 .Where(a => a.RequestId == requestId)
@@ -77,6 +86,9 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
 
         public async Task<bool> CancelAssignmentAsync(Guid assignmentId)
         {
+            if (assignmentId == Guid.Empty)
+                throw new BadRequestException("A valid assignment ID is required.");
+
             var assignment = await _dbContext.ResourceAssignments
                 .FirstOrDefaultAsync(a =>
                     a.Id == assignmentId && a.Status == "Assigned");
@@ -90,8 +102,22 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
             if (resource == null)
                 throw new BadRequestException("Resource not found.");
 
-            resource.AvailableQuantity = checked(
-                resource.AvailableQuantity + assignment.Quantity);
+            int newAvailableQuantity;
+
+            try
+            {
+                newAvailableQuantity = checked(
+                    resource.AvailableQuantity + assignment.Quantity);
+            }
+            catch (OverflowException)
+            {
+                throw new BadRequestException(
+                    "Returned quantity exceeds the maximum allowed stock value.");
+            }
+
+            resource.AvailableQuantity = newAvailableQuantity;
+
+
 
             resource.UpdatedAt = DateTime.UtcNow;
             assignment.Status = "Cancelled";

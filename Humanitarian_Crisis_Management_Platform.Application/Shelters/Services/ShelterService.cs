@@ -43,6 +43,12 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Shelters.Services
         // Create a new shelter
         public async Task<ShelterResponseDto> CreateShelterAsync(CreateShelterDto dto)
         {
+            if (string.IsNullOrWhiteSpace(dto.Name))
+                throw new BadRequestException("Shelter name is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.Address))
+                throw new BadRequestException("Shelter address is required.");
+
             var shelter = new Shelter
             {
                 Name = dto.Name,
@@ -66,6 +72,15 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Shelters.Services
         public async Task<ShelterResponseDto?> UpdateShelterAsync(
             Guid id, UpdateShelterDto dto)
         {
+            if (id == Guid.Empty)
+                throw new BadRequestException("A valid shelter ID is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.Name))
+                throw new BadRequestException("Shelter name is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.Address))
+                throw new BadRequestException("Shelter address is required.");
+
             var shelter = await _dbContext.Shelters
         .FirstOrDefaultAsync(s => s.Id == id && s.IsActive);
 
@@ -94,13 +109,24 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Shelters.Services
         }
 
         // Soft-delete a shelter
+
+       
         public async Task<bool> DeleteShelterAsync(Guid id)
         {
+            if (id == Guid.Empty)
+                throw new BadRequestException("A valid shelter ID is required.");
+
             var shelter = await _dbContext.Shelters
                 .FirstOrDefaultAsync(s => s.Id == id && s.IsActive);
 
             if (shelter == null)
                 return false;
+
+            if (shelter.CurrentOccupancy > 0)
+            {
+                throw new BadRequestException(
+                    "Cannot delete a shelter while people are allocated to it.");
+            }
 
             shelter.IsActive = false;
             shelter.UpdatedAt = DateTime.UtcNow;
@@ -109,6 +135,9 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Shelters.Services
 
             return true;
         }
+
+
+
 
         // Convert Shelter entity to Response DTO
         private static ShelterResponseDto MapToDto(Shelter shelter)

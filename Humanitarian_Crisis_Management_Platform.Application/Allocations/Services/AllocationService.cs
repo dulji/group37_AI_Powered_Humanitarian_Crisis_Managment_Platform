@@ -27,6 +27,9 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Allocations.Servic
             int peopleCount,
             bool requiresAccessibility)
         {
+            if (requestId == Guid.Empty)
+                throw new BadRequestException("A valid request ID is required.");
+
             if (peopleCount <= 0)
                 throw new BadRequestException(
                     "People count must be greater than zero.");
@@ -66,6 +69,9 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Allocations.Servic
         public async Task<IEnumerable<ShelterAllocation>>
             GetAllocationsByRequestAsync(Guid requestId)
         {
+            if (requestId == Guid.Empty)
+                throw new BadRequestException("A valid request ID is required.");
+
             return await _dbContext.ShelterAllocations
                 .AsNoTracking()
                 .Where(a => a.RequestId == requestId)
@@ -74,6 +80,9 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Allocations.Servic
 
         public async Task<bool> CancelAllocationAsync(Guid allocationId)
         {
+            if (allocationId == Guid.Empty)
+                throw new BadRequestException("A valid allocation ID is required.");
+
             var allocation = await _dbContext.ShelterAllocations
                 .FirstOrDefaultAsync(a => a.Id == allocationId);
 

@@ -18,7 +18,10 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Allocations.Servic
 
             return shelters
                 .Where(s => s.IsActive)
-                .Where(s => s.Capacity - s.CurrentOccupancy >= peopleCount)
+                .Where(s => s.CurrentOccupancy >= 0 &&
+                            s.CurrentOccupancy <= s.Capacity &&
+                            s.Capacity - s.CurrentOccupancy >= peopleCount)
+
                 .Where(s => !requiresAccessibility || s.IsAccessible)
                 .OrderBy(s => s.Capacity - s.CurrentOccupancy)
                 .FirstOrDefault();

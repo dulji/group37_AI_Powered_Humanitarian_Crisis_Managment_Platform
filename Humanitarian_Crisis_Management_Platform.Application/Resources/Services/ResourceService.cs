@@ -80,6 +80,16 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
         // Create a new resource
         public async Task<ResourceResponseDto> CreateResourceAsync(CreateResourceDto dto)
         {
+            if (string.IsNullOrWhiteSpace(dto.Name))
+                throw new BadRequestException("Resource name is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.Category))
+                throw new BadRequestException("Resource category is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.Unit))
+                throw new BadRequestException("Resource unit is required.");
+
+
             if (dto.MinimumStockLevel > dto.TotalQuantity)
             {
                 throw new BadRequestException(
@@ -108,6 +118,19 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
         public async Task<ResourceResponseDto?> UpdateResourceAsync(
             Guid id, UpdateResourceDto dto)
         {
+            if (id == Guid.Empty)
+                throw new BadRequestException("A valid resource ID is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.Name))
+                throw new BadRequestException("Resource name is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.Category))
+                throw new BadRequestException("Resource category is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.Unit))
+                throw new BadRequestException("Resource unit is required.");
+
+
             var resource = await _dbContext.Resources
                 .FirstOrDefaultAsync(r => r.Id == id && r.IsActive);
 
@@ -134,11 +157,23 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
         // Soft-delete resource
         public async Task<bool> DeleteResourceAsync(Guid id)
         {
+            if (id == Guid.Empty)
+                throw new BadRequestException("A valid resource ID is required.");
+
             var resource = await _dbContext.Resources
                 .FirstOrDefaultAsync(r => r.Id == id && r.IsActive);
 
             if (resource == null)
                 return false;
+
+            var hasActiveAssignments = await _dbContext.ResourceAssignments
+                .AnyAsync(a => a.ResourceId == id && a.Status == "Assigned");
+
+            if (hasActiveAssignments)
+            {
+                throw new BadRequestException(
+                    "Cannot delete a resource while it has active assignments. Cancel the assignments first.");
+            }
 
             resource.IsActive = false;
             resource.UpdatedAt = DateTime.UtcNow;
@@ -152,6 +187,9 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
         public async Task<ResourceResponseDto> AddStockAsync(
             Guid resourceId, int quantity, string notes)
         {
+            if (resourceId == Guid.Empty)
+                throw new BadRequestException("A valid resource ID is required.");
+
             if (quantity <= 0)
                 throw new BadRequestException("Quantity must be greater than zero.");
 
@@ -160,9 +198,17 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
 
             if (resource == null)
                 throw new BadRequestException("Resource not found.");
+            try
+            {
+                resource.TotalQuantity = checked(resource.TotalQuantity + quantity);
+                resource.AvailableQuantity = checked(resource.AvailableQuantity + quantity);
+            }
+            catch (OverflowException)
+            {
+                throw new BadRequestException(
+                    "Stock quantity exceeds the maximum allowed value.");
+            }
 
-            resource.TotalQuantity = checked(resource.TotalQuantity + quantity);
-            resource.AvailableQuantity = checked(resource.AvailableQuantity + quantity);
             resource.UpdatedAt = DateTime.UtcNow;
 
             var record = new InventoryRecord
@@ -184,6 +230,9 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
         public async Task<ResourceResponseDto> DispatchStockAsync(
             Guid resourceId, int quantity, string notes)
         {
+            if (resourceId == Guid.Empty)
+                throw new BadRequestException("A valid resource ID is required.");
+
             if (quantity <= 0)
                 throw new BadRequestException("Quantity must be greater than zero.");
 
@@ -220,6 +269,9 @@ namespace Humanitarian_Crisis_Management_Platform.Application.Resources.Services
         // Get inventory transaction history for a resource
         public async Task<IEnumerable<InventoryRecordResponseDto>> GetInventoryHistoryAsync(Guid resourceId)
         {
+            if (resourceId == Guid.Empty)
+                throw new BadRequestException("A valid resource ID is required.");
+
             var resourceExists = await _dbContext.Resources
                 .AnyAsync(r => r.Id == resourceId && r.IsActive);
 
