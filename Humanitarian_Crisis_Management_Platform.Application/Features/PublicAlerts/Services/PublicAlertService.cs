@@ -10,13 +10,16 @@ public class PublicAlertService
 {
     private readonly IPublicAlertRepository _repository;
     private readonly IAppDbContext _context;
+    private readonly IMessagePublisher _messagePublisher;
 
     public PublicAlertService(
         IPublicAlertRepository repository,
-        IAppDbContext context)
+        IAppDbContext context,
+        IMessagePublisher messagePublisher)
     {
         _repository = repository;
         _context = context;
+        _messagePublisher = messagePublisher;
     }
 
     public async Task<PublicAlertDto> GetByIdAsync(
@@ -104,9 +107,17 @@ public class PublicAlertService
 
         await _repository.AddAsync(alert, cancellationToken);
 
+        var alertDto = MapToDto(alert);
+
+        await _messagePublisher.PublishAsync(
+             "PublicAlertCreated",
+              alertDto,
+              cancellationToken,
+              alert.Id);
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        return MapToDto(alert);
+        return alertDto;
     }
 
     public async Task<PublicAlertDto> UpdateAsync(
