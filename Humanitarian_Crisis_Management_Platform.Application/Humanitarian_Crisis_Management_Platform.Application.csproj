@@ -10,5 +10,9 @@
     <ProjectReference Include="..\Humanitarian_Crisis_Management_Platform.Domain\Humanitarian_Crisis_Management_Platform.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
+  </ItemGroup>
+
 </Project>
 
