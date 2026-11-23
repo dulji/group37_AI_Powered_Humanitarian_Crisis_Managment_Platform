@@ -50,3 +50,7 @@ _ReSharper*/
 ## Secrets / Environment variables
 secrets.json
 .env
+
+# Node / Frontend
+node_modules/
+dist/
