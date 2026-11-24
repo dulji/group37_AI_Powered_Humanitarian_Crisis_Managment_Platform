@@ -1,5 +1,5 @@
 
-// 1. Domain Enums matching C# Domain (erasableSyntaxOnly compliant)
+// 1. Domain Enums matching C# Domain
 export const OrganisationType = {
     Government: 0,
     NonGovernmental: 1,
@@ -8,7 +8,8 @@ export const OrganisationType = {
     CommunityGroup: 4,
 } as const;
 
-export type OrganisationType = (typeof OrganisationType)[keyof typeof OrganisationType];
+export type OrganisationType =
+    (typeof OrganisationType)[keyof typeof OrganisationType];
 
 export const OrganisationTypeLabels: Record<number, string> = {
     [OrganisationType.Government]: "Government Agency",

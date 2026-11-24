@@ -3,6 +3,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { Navbar } from "./components/Navbar";
 import { AuthModal } from "./components/AuthModal";
 import { OrganisationsDashboard } from "./components/OrganisationsDashboard";
+import { VolunteersDonorsDashboard } from "./components/VolunteersDonorsDashboard";
 import { Building2, AlertTriangle, Home, Users, HeartHandshake } from "lucide-react";
 import { SheltersDashboard } from "./components/SheltersDashboard";
 
@@ -102,15 +103,7 @@ export function MainApp() {
           </div>
         )}
 
-        {activeTab === "volunteers" && (
-          <div className="bg-gray-900/50 border border-gray-800 rounded-2xl p-12 text-center text-gray-400">
-            <HeartHandshake className="h-10 w-10 mx-auto text-emerald-400 mb-2" />
-            <h3 className="text-lg font-bold text-white">Volunteer Coordination & Donor Campaigns</h3>
-            <p className="text-xs text-gray-500 mt-1">
-              Owned by Member 6 (Anne). Will connect Volunteer matching and donation metrics upon merge.
-            </p>
-          </div>
-        )}
+        {activeTab === "volunteers" && <VolunteersDonorsDashboard />}
       </main>
 
       <AuthModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} />
