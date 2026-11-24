@@ -88,19 +88,12 @@ export function MainApp() {
       </nav>
 
       {/* Main Task Area */}
+      {/* Main Task Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeTab === "organisations" && <OrganisationsDashboard />}
-
-        {activeTab === "crises" && <CrisesRequestsDashboard />}
-
         {activeTab === "organisations" && <OrganisationsDashboard />}
         {activeTab === "crises" && <CrisesRequestsDashboard />}
         {activeTab === "shelters" && <SheltersDashboard />}
         {activeTab === "citizens" && <CitizenPortalDashboard />}
-        {activeTab === "volunteers" && <VolunteersDonorsDashboard />}
-
-        {activeTab === "citizens" && <CitizenPortalDashboard />}
-
         {activeTab === "volunteers" && <VolunteersDonorsDashboard />}
       </main>
 
