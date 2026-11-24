@@ -5,44 +5,53 @@ import type {
   Donation,
   Donor,
   Volunteer,
-  VolunteerTask,
   CreateCampaignRequest,
   CreateDonationRequest,
   RegisterVolunteerRequest,
+  RegisterDonorRequest,
 } from "../types/api";
 import {
-  HeartHandshake,
   DollarSign,
   Plus,
-  AlertCircle,
-  CheckCircle2,
-  Users,
-  ShieldCheck,
-  TrendingUp,
   RefreshCw,
+  Flag,
+  Check,
+  X,
+  HeartHandshake,
+  Users,
 } from "lucide-react";
+import { UndoToast } from "./UndoToast";
 
 export function VolunteersDonorsDashboard() {
   const [subTab, setSubTab] = useState<"donations" | "volunteers">("donations");
 
-  // State: Donors & Campaigns
+  // State
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [donations, setDonations] = useState<Donation[]>([]);
   const [donors, setDonors] = useState<Donor[]>([]);
-
-  // State: Volunteers & Tasks
   const [volunteers, setVolunteers] = useState<Volunteer[]>([]);
-  const [tasks, setTasks] = useState<VolunteerTask[]>([]);
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Modals
+  // Undo Toast state
+  const [undoMessage, setUndoMessage] = useState<string | null>(null);
+  const [undoAction, setUndoAction] = useState<(() => void) | null>(null);
+
+  // Modals & Flows
   const [isCampaignModalOpen, setIsCampaignModalOpen] = useState(false);
   const [isDonationModalOpen, setIsDonationModalOpen] = useState(false);
+  const [isDonorModalOpen, setIsDonorModalOpen] = useState(false);
+  const [donationStep, setDonationStep] = useState<1 | 2>(1); // 1: Inputs, 2: Review
   const [isVolunteerModalOpen, setIsVolunteerModalOpen] = useState(false);
 
   // Forms
+  const [newDonor, setNewDonor] = useState<RegisterDonorRequest>({
+    userId: crypto.randomUUID(),
+    name: "",
+    type: "Individual",
+    email: "",
+  });
+
   const [newCampaign, setNewCampaign] = useState<CreateCampaignRequest>({
     crisisEventId: "00000000-0000-0000-0000-000000000001",
     title: "",
@@ -54,19 +63,18 @@ export function VolunteersDonorsDashboard() {
     donorId: "",
     campaignId: "",
     type: "Monetary",
-    amount: 1000,
+    amount: 5000,
     description: "Emergency relief contribution",
   });
 
   const [newVolunteer, setNewVolunteer] = useState<RegisterVolunteerRequest>({
-    userId: "00000000-0000-0000-0000-000000000002",
+    userId: crypto.randomUUID(),
     fullName: "",
     phone: "",
     latitude: 6.9271,
     longitude: 79.8612,
   });
 
-  // Fetch data
   const fetchData = async () => {
     setLoading(true);
     setError(null);
@@ -81,7 +89,6 @@ export function VolunteersDonorsDashboard() {
         setDonations(dRes.data);
         setDonors(donorsRes.data);
 
-        // Pre-select first campaign and donor if available
         if (cRes.data.length > 0 && !newDonation.campaignId) {
           setNewDonation((prev) => ({ ...prev, campaignId: cRes.data[0].id }));
         }
@@ -89,16 +96,11 @@ export function VolunteersDonorsDashboard() {
           setNewDonation((prev) => ({ ...prev, donorId: donorsRes.data[0].id }));
         }
       } else {
-        const [vRes, tRes] = await Promise.all([
-          apiClient.get<Volunteer[]>("/volunteers"),
-          apiClient.get<VolunteerTask[]>("/volunteer-tasks"),
-        ]);
+        const vRes = await apiClient.get<Volunteer[]>("/volunteers");
         setVolunteers(vRes.data);
-        setTasks(tRes.data);
       }
-    } catch (err: unknown) {
-      console.error("Failed to fetch M6 data", err);
-      setError("Failed to load records from backend.");
+    } catch {
+      setError("Could not load latest records. The server may be unreachable.");
     } finally {
       setLoading(false);
     }
@@ -108,7 +110,30 @@ export function VolunteersDonorsDashboard() {
     fetchData();
   }, [subTab]);
 
-  // Handlers
+  const handleRegisterDonor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const res = await apiClient.post<Donor>("/donors", {
+        ...newDonor,
+        userId: crypto.randomUUID(),
+      });
+      setIsDonorModalOpen(false);
+      const donorName = newDonor.name;
+      setNewDonor({
+        userId: crypto.randomUUID(),
+        name: "",
+        type: "Individual",
+        email: "",
+      });
+      await fetchData();
+      setNewDonation((prev) => ({ ...prev, donorId: res.data.id }));
+      setUndoMessage(`Donor ${donorName} registered.`);
+      setUndoAction(() => () => {});
+    } catch {
+      setError("Could not register donor. Ensure email is valid.");
+    }
+  };
+
   const handleCreateCampaign = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -121,46 +146,65 @@ export function VolunteersDonorsDashboard() {
         startDate: new Date().toISOString().split("T")[0],
       });
       fetchData();
+      setUndoMessage("Campaign launched successfully.");
+      setUndoAction(() => () => {});
     } catch {
-      setError("Failed to create campaign.");
+      setError("We could not launch this campaign. Check your connection.");
     }
   };
 
   const handleCreateDonation = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (donationStep === 1) {
+      setDonationStep(2); // Move to review step
+      return;
+    }
+
     try {
       await apiClient.post("/donations", newDonation);
       setIsDonationModalOpen(false);
+      setDonationStep(1);
       fetchData();
+      setUndoMessage(`Donation of LKR ${Number(newDonation.amount).toLocaleString()} recorded.`);
+      setUndoAction(() => () => {});
     } catch {
-      setError("Failed to record donation. Ensure a valid Donor and Campaign are selected.");
+      setError("We could not record this donation. Ensure a valid donor and campaign are selected.");
     }
   };
 
   const handleRegisterVolunteer = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await apiClient.post("/volunteers", newVolunteer);
+      const payload = {
+        ...newVolunteer,
+        userId: newVolunteer.userId || crypto.randomUUID(),
+      };
+      await apiClient.post("/volunteers", payload);
+      const registeredName = newVolunteer.fullName;
       setIsVolunteerModalOpen(false);
       setNewVolunteer({
-        userId: "00000000-0000-0000-0000-000000000002",
+        userId: crypto.randomUUID(),
         fullName: "",
         phone: "",
         latitude: 6.9271,
         longitude: 79.8612,
       });
       fetchData();
+      setUndoMessage(`Volunteer ${registeredName} registered.`);
+      setUndoAction(() => () => {});
     } catch {
-      setError("Failed to register volunteer.");
+      setError("Could not register volunteer. Check required fields.");
     }
   };
 
-  const handleVerifyVolunteer = async (id: string) => {
+  const handleVerifyVolunteer = async (id: string, name: string) => {
     try {
       await apiClient.put(`/volunteers/${id}/verify`);
       fetchData();
+      setUndoMessage(`Volunteer ${name} verified.`);
+      setUndoAction(() => () => {});
     } catch {
-      setError("Failed to verify volunteer.");
+      setError("Could not verify volunteer.");
     }
   };
 
@@ -168,56 +212,67 @@ export function VolunteersDonorsDashboard() {
     try {
       await apiClient.put(`/donations/${id}/flag`);
       fetchData();
+      setUndoMessage("Donation flagged for compliance review.");
+      setUndoAction(() => () => {});
     } catch {
-      setError("Failed to flag donation.");
+      setError("Could not flag donation.");
     }
   };
 
-  // Metrics
   const totalDonationAmount = donations.reduce((sum, d) => sum + Number(d.amount), 0);
   const flaggedCount = donations.filter((d) => d.isFlagged).length;
   const verifiedVolunteersCount = volunteers.filter((v) => v.isVerified).length;
 
   return (
-    <div className="space-y-6">
-      {/* Header & Sub-Tab Switcher */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-900/60 p-5 rounded-2xl border border-gray-800">
+    <div className="space-y-6 font-ui">
+      {/* Header Row */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-line">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <HeartHandshake className="h-6 w-6 text-emerald-400" />
-            Volunteer Coordination & Donor Management (M6)
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+            Module 6 · Human Resources & Capital Aid
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-fg mt-0.5">
+            Volunteers & Donor Campaigns
           </h2>
-          <p className="text-sm text-gray-400 mt-1">
-            Track disaster relief campaigns, monetary aid, volunteer rosters, and field task dispatches.
+          <p className="text-sm text-muted mt-1">
+            Disaster relief appeals, contribution ledgers, and emergency volunteer coordination.
           </p>
         </div>
 
         {/* Sub-tab pills */}
-        <div className="flex items-center gap-2 bg-gray-950 p-1 rounded-xl border border-gray-800">
+        <div className="flex items-center gap-2.5">
+          <div className="flex border border-line bg-surface-subtle p-0.5 rounded-lg text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setSubTab("donations")}
+              className={`px-3 py-1.5 rounded-md transition flex items-center gap-1.5 ${
+                subTab === "donations"
+                  ? "bg-surface text-fg shadow-xs font-bold"
+                  : "text-muted hover:text-fg"
+              }`}
+            >
+              <HeartHandshake className="h-3.5 w-3.5" />
+              <span>Donations & Campaigns</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab("volunteers")}
+              className={`px-3 py-1.5 rounded-md transition flex items-center gap-1.5 ${
+                subTab === "volunteers"
+                  ? "bg-surface text-fg shadow-xs font-bold"
+                  : "text-muted hover:text-fg"
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              <span>Volunteer Roster</span>
+            </button>
+          </div>
+
           <button
-            onClick={() => setSubTab("donations")}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition ${
-              subTab === "donations"
-                ? "bg-emerald-600 text-white shadow-md shadow-emerald-950"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            Donations & Campaigns
-          </button>
-          <button
-            onClick={() => setSubTab("volunteers")}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition ${
-              subTab === "volunteers"
-                ? "bg-emerald-600 text-white shadow-md shadow-emerald-950"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            Volunteer Roster
-          </button>
-          <button
+            type="button"
             onClick={fetchData}
             title="Refresh"
-            className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition"
+            className="h-9 px-2.5 bg-surface border border-line hover:bg-surface-subtle text-fg rounded-lg shadow-xs flex items-center justify-center transition"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </button>
@@ -225,95 +280,112 @@ export function VolunteersDonorsDashboard() {
       </div>
 
       {error && (
-        <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-4 rounded-xl flex items-center gap-2 text-sm">
-          <AlertCircle className="h-5 w-5 shrink-0" />
+        <div className="p-4 bg-surface border border-line rounded-xl text-fg text-sm shadow-card flex items-center justify-between">
           <span>{error}</span>
+          <button type="button" onClick={fetchData} className="text-xs underline font-bold text-accent">
+            Try again
+          </button>
         </div>
       )}
 
       {/* SUB-TAB 1: DONATIONS & CAMPAIGNS */}
       {subTab === "donations" && (
         <div className="space-y-6">
-          {/* Stat Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-gray-900/40 border border-gray-800 rounded-xl p-5">
-              <div className="flex items-center justify-between text-gray-400 mb-2">
-                <span className="text-xs uppercase tracking-wider font-semibold">Active Campaigns</span>
-                <TrendingUp className="h-5 w-5 text-emerald-400" />
+          {/* KPI Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">Active Campaigns</span>
+              <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
+                {campaigns.length}
               </div>
-              <div className="text-2xl font-bold text-white">{campaigns.length}</div>
-              <p className="text-xs text-gray-500 mt-1">Disaster relief appeals</p>
+              <p className="text-xs text-muted mt-1">Ongoing humanitarian appeals</p>
             </div>
 
-            <div className="bg-gray-900/40 border border-gray-800 rounded-xl p-5">
-              <div className="flex items-center justify-between text-gray-400 mb-2">
-                <span className="text-xs uppercase tracking-wider font-semibold">Total Funds Raised</span>
-                <DollarSign className="h-5 w-5 text-emerald-400" />
-              </div>
-              <div className="text-2xl font-bold text-emerald-400">
+            <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">Total Funds Raised</span>
+              <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                 LKR {totalDonationAmount.toLocaleString()}
               </div>
-              <p className="text-xs text-gray-500 mt-1">Across all logged donations</p>
+              <p className="text-xs text-muted mt-1">Direct public & partner aid</p>
             </div>
 
-            <div className="bg-gray-900/40 border border-gray-800 rounded-xl p-5">
-              <div className="flex items-center justify-between text-gray-400 mb-2">
-                <span className="text-xs uppercase tracking-wider font-semibold">AML / Fraud Flags</span>
-                <AlertCircle className="h-5 w-5 text-amber-400" />
+            <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">AML Compliance Flags</span>
+              <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
+                {flaggedCount}
               </div>
-              <div className="text-2xl font-bold text-amber-400">{flaggedCount}</div>
-              <p className="text-xs text-gray-500 mt-1">High-value transactions (≥ 100k)</p>
+              <p className="text-xs text-muted mt-1">High-value contributions (≥ LKR 100,000)</p>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex justify-end gap-3">
-            <button
-              onClick={() => setIsCampaignModalOpen(true)}
-              className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition"
-            >
-              <Plus className="h-4 w-4" /> New Campaign
-            </button>
-            <button
-              onClick={() => setIsDonationModalOpen(true)}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition shadow-lg shadow-emerald-950"
-            >
-              <DollarSign className="h-4 w-4" /> Record Donation
-            </button>
+          {/* Action Row */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-2">
+            <h3 className="text-lg font-bold text-fg">Disaster Relief Appeals</h3>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setIsDonorModalOpen(true)}
+                className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Register donor</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsCampaignModalOpen(true)}
+                className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Launch campaign</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDonationStep(1);
+                  setIsDonationModalOpen(true);
+                }}
+                className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
+              >
+                <DollarSign className="h-4 w-4" />
+                <span>Record donation</span>
+              </button>
+            </div>
           </div>
 
-          {/* Campaigns Section */}
-          <div className="bg-gray-900/40 border border-gray-800 rounded-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-800">
-              <h3 className="font-semibold text-white text-sm">Disaster Relief Campaigns</h3>
+          {/* Campaigns Table */}
+          <div className="border border-line rounded-xl bg-surface overflow-hidden shadow-card">
+            <div className="px-5 py-3 border-b border-line bg-surface-subtle/50 flex justify-between items-center">
+              <span className="font-semibold text-xs text-fg uppercase tracking-wider">Active Relief Appeals</span>
+              <span className="text-xs font-mono text-muted">{campaigns.length} total</span>
             </div>
             {campaigns.length === 0 ? (
-              <div className="p-8 text-center text-gray-500 text-xs">
-                No campaigns registered yet. Click &quot;New Campaign&quot; to launch one.
+              <div className="p-8 text-center text-muted text-sm">
+                No active appeals registered yet. Use &quot;Launch campaign&quot; above.
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-950/60 text-gray-400 uppercase tracking-wider">
+                <table className="w-full text-left text-sm font-ui">
+                  <thead className="border-b border-line text-muted uppercase text-[11px] font-mono bg-surface-subtle/30">
                     <tr>
-                      <th className="py-3 px-6">Title</th>
-                      <th className="py-3 px-6">Target Amount</th>
-                      <th className="py-3 px-6">Start Date</th>
-                      <th className="py-3 px-6">Status</th>
+                      <th className="py-3 px-5">Appeal Title</th>
+                      <th className="py-3 px-5">Target Funding</th>
+                      <th className="py-3 px-5">Start Date</th>
+                      <th className="py-3 px-5">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-800">
+                  <tbody className="divide-y divide-line">
                     {campaigns.map((c) => (
-                      <tr key={c.id} className="hover:bg-gray-800/30 transition">
-                        <td className="py-3.5 px-6 font-medium text-white">{c.title}</td>
-                        <td className="py-3.5 px-6 text-emerald-400 font-semibold">
+                      <tr key={c.id} className="hover:bg-surface-subtle/40 transition">
+                        <td className="py-3 px-5 font-semibold text-fg">{c.title}</td>
+                        <td className="py-3 px-5 font-mono text-fg">
                           LKR {Number(c.targetAmount).toLocaleString()}
                         </td>
-                        <td className="py-3.5 px-6 text-gray-400">
+                        <td className="py-3 px-5 font-mono text-muted text-xs">
                           {new Date(c.startDate).toLocaleDateString()}
                         </td>
-                        <td className="py-3.5 px-6">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                        <td className="py-3 px-5">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                            <Check className="h-3.5 w-3.5" />
                             {c.status}
                           </span>
                         </td>
@@ -325,56 +397,62 @@ export function VolunteersDonorsDashboard() {
             )}
           </div>
 
-          {/* Donations Ledger */}
-          <div className="bg-gray-900/40 border border-gray-800 rounded-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-800 flex justify-between items-center">
-              <h3 className="font-semibold text-white text-sm">Donation Ledger & AML Oversight</h3>
-              <span className="text-xs text-gray-500">Auto-flags high-value contributions (≥ LKR 100,000)</span>
+          {/* Donations Ledger Table */}
+          <div className="border border-line rounded-xl bg-surface overflow-hidden shadow-card">
+            <div className="px-5 py-3 border-b border-line bg-surface-subtle/50 flex justify-between items-center">
+              <div>
+                <span className="font-semibold text-xs text-fg uppercase tracking-wider">Donation Forensic Ledger</span>
+                <p className="text-xs text-muted">Automated AML threshold check (≥ LKR 100,000)</p>
+              </div>
+              <span className="text-xs font-mono text-muted">{donations.length} records</span>
             </div>
             {donations.length === 0 ? (
-              <div className="p-8 text-center text-gray-500 text-xs">
-                No donations recorded yet. Click &quot;Record Donation&quot; to log a contribution.
+              <div className="p-8 text-center text-muted text-sm">
+                No donations recorded yet.
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-950/60 text-gray-400 uppercase tracking-wider">
+                <table className="w-full text-left text-sm font-ui">
+                  <thead className="border-b border-line text-muted uppercase text-[11px] font-mono bg-surface-subtle/30">
                     <tr>
-                      <th className="py-3 px-6">Date</th>
-                      <th className="py-3 px-6">Type</th>
-                      <th className="py-3 px-6">Amount</th>
-                      <th className="py-3 px-6">Description</th>
-                      <th className="py-3 px-6">AML Flag</th>
-                      <th className="py-3 px-6">Action</th>
+                      <th className="py-3 px-5">Date</th>
+                      <th className="py-3 px-5">Type</th>
+                      <th className="py-3 px-5">Amount (LKR)</th>
+                      <th className="py-3 px-5">Memo</th>
+                      <th className="py-3 px-5">Compliance State</th>
+                      <th className="py-3 px-5">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-800">
+                  <tbody className="divide-y divide-line">
                     {donations.map((d) => (
-                      <tr key={d.id} className="hover:bg-gray-800/30 transition">
-                        <td className="py-3.5 px-6 text-gray-400">
+                      <tr key={d.id} className="hover:bg-surface-subtle/40 transition">
+                        <td className="py-3 px-5 font-mono text-muted text-xs">
                           {new Date(d.donatedAt).toLocaleDateString()}
                         </td>
-                        <td className="py-3.5 px-6 text-gray-300 font-medium">{d.type}</td>
-                        <td className="py-3.5 px-6 font-bold text-white">
+                        <td className="py-3 px-5 font-semibold text-fg">{d.type}</td>
+                        <td className="py-3 px-5 font-mono font-bold text-fg">
                           LKR {Number(d.amount).toLocaleString()}
                         </td>
-                        <td className="py-3.5 px-6 text-gray-400">{d.description || "N/A"}</td>
-                        <td className="py-3.5 px-6">
+                        <td className="py-3 px-5 text-muted text-xs">{d.description || "—"}</td>
+                        <td className="py-3 px-5">
                           {d.isFlagged ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                              FLAGGED (High Value)
+                            <span className="inline-flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                              <Flag className="h-3 w-3 shrink-0" />
+                              <span>AML Review (≥ 100k)</span>
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                              Verified
+                            <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+                              <Check className="h-3.5 w-3.5" />
+                              <span>Verified</span>
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-6">
+                        <td className="py-3 px-5">
                           {!d.isFlagged && (
                             <button
+                              type="button"
                               onClick={() => handleFlagDonation(d.id)}
-                              className="text-amber-400 hover:text-amber-300 text-xs font-semibold"
+                              className="text-xs text-muted hover:text-accent font-semibold transition"
                             >
                               Flag
                             </button>
@@ -390,100 +468,95 @@ export function VolunteersDonorsDashboard() {
         </div>
       )}
 
-      {/* SUB-TAB 2: VOLUNTEER ROSTER & TASKS */}
+      {/* SUB-TAB 2: VOLUNTEER ROSTER */}
       {subTab === "volunteers" && (
         <div className="space-y-6">
-          {/* Stat Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-gray-900/40 border border-gray-800 rounded-xl p-5">
-              <div className="flex items-center justify-between text-gray-400 mb-2">
-                <span className="text-xs uppercase tracking-wider font-semibold">Total Volunteers</span>
-                <Users className="h-5 w-5 text-emerald-400" />
+          {/* KPI Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">Total Volunteers</span>
+              <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
+                {volunteers.length}
               </div>
-              <div className="text-2xl font-bold text-white">{volunteers.length}</div>
-              <p className="text-xs text-gray-500 mt-1">Registered field workers</p>
+              <p className="text-xs text-muted mt-1">Registered disaster responders</p>
             </div>
 
-            <div className="bg-gray-900/40 border border-gray-800 rounded-xl p-5">
-              <div className="flex items-center justify-between text-gray-400 mb-2">
-                <span className="text-xs uppercase tracking-wider font-semibold">Verified Responders</span>
-                <ShieldCheck className="h-5 w-5 text-emerald-400" />
+            <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">Verified Credentials</span>
+              <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
+                {verifiedVolunteersCount}
               </div>
-              <div className="text-2xl font-bold text-emerald-400">{verifiedVolunteersCount}</div>
-              <p className="text-xs text-gray-500 mt-1">Identity & skills certified</p>
-            </div>
-
-            <div className="bg-gray-900/40 border border-gray-800 rounded-xl p-5">
-              <div className="flex items-center justify-between text-gray-400 mb-2">
-                <span className="text-xs uppercase tracking-wider font-semibold">Dispatched Tasks</span>
-                <CheckCircle2 className="h-5 w-5 text-sky-400" />
-              </div>
-              <div className="text-2xl font-bold text-sky-400">{tasks.length}</div>
-              <p className="text-xs text-gray-500 mt-1">Field operations</p>
+              <p className="text-xs text-muted mt-1">Field-tested & background checked</p>
             </div>
           </div>
 
-          {/* Action Button */}
-          <div className="flex justify-end">
+          {/* Action Row */}
+          <div className="flex justify-between items-center pt-2">
+            <h3 className="text-lg font-bold text-fg">Field Responder Personnel</h3>
             <button
+              type="button"
               onClick={() => setIsVolunteerModalOpen(true)}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition shadow-lg shadow-emerald-950"
+              className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
             >
-              <Plus className="h-4 w-4" /> Register Volunteer
+              <Plus className="h-4 w-4" />
+              <span>Register volunteer</span>
             </button>
           </div>
 
           {/* Volunteers Table */}
-          <div className="bg-gray-900/40 border border-gray-800 rounded-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-800">
-              <h3 className="font-semibold text-white text-sm">Volunteer Roster</h3>
+          <div className="border border-line rounded-xl bg-surface overflow-hidden shadow-card">
+            <div className="px-5 py-3 border-b border-line bg-surface-subtle/50 flex justify-between items-center">
+              <span className="font-semibold text-xs text-fg uppercase tracking-wider">Active Volunteers</span>
+              <span className="text-xs font-mono text-muted">{volunteers.length} total</span>
             </div>
             {volunteers.length === 0 ? (
-              <div className="p-8 text-center text-gray-500 text-xs">
+              <div className="p-8 text-center text-muted text-sm">
                 No volunteers registered yet.
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-950/60 text-gray-400 uppercase tracking-wider">
+                <table className="w-full text-left text-sm font-ui">
+                  <thead className="border-b border-line text-muted uppercase text-[11px] font-mono bg-surface-subtle/30">
                     <tr>
-                      <th className="py-3 px-6">Name</th>
-                      <th className="py-3 px-6">Contact</th>
-                      <th className="py-3 px-6">Coordinates (Lat, Lng)</th>
-                      <th className="py-3 px-6">Status</th>
-                      <th className="py-3 px-6">Verification</th>
-                      <th className="py-3 px-6">Action</th>
+                      <th className="py-3 px-5">Name</th>
+                      <th className="py-3 px-5">Phone</th>
+                      <th className="py-3 px-5">Coordinates</th>
+                      <th className="py-3 px-5">Status</th>
+                      <th className="py-3 px-5">Credentials</th>
+                      <th className="py-3 px-5">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-800">
+                  <tbody className="divide-y divide-line">
                     {volunteers.map((v) => (
-                      <tr key={v.id} className="hover:bg-gray-800/30 transition">
-                        <td className="py-3.5 px-6 font-medium text-white">{v.fullName}</td>
-                        <td className="py-3.5 px-6 text-gray-400">{v.phone}</td>
-                        <td className="py-3.5 px-6 text-gray-400">
+                      <tr key={v.id} className="hover:bg-surface-subtle/40 transition">
+                        <td className="py-3 px-5 font-semibold text-fg">{v.fullName}</td>
+                        <td className="py-3 px-5 font-mono text-fg text-xs">{v.phone}</td>
+                        <td className="py-3 px-5 font-mono text-muted text-xs">
                           {v.latitude.toFixed(4)}, {v.longitude.toFixed(4)}
                         </td>
-                        <td className="py-3.5 px-6">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                        <td className="py-3 px-5">
+                          <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-surface-subtle text-fg border border-line">
                             {v.status}
                           </span>
                         </td>
-                        <td className="py-3.5 px-6">
+                        <td className="py-3 px-5">
                           {v.isVerified ? (
-                            <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-                              <ShieldCheck className="h-4 w-4" /> Verified
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                              <Check className="h-3.5 w-3.5" />
+                              <span>Certified</span>
                             </span>
                           ) : (
-                            <span className="text-gray-500">Unverified</span>
+                            <span className="text-muted text-xs">Unverified</span>
                           )}
                         </td>
-                        <td className="py-3.5 px-6">
+                        <td className="py-3 px-5">
                           {!v.isVerified && (
                             <button
-                              onClick={() => handleVerifyVolunteer(v.id)}
-                              className="px-2.5 py-1 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 rounded text-[10px] font-semibold transition"
+                              type="button"
+                              onClick={() => handleVerifyVolunteer(v.id, v.fullName)}
+                              className="h-8 px-3 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs transition"
                             >
-                              Verify
+                              Verify credentials
                             </button>
                           )}
                         </td>
@@ -497,25 +570,239 @@ export function VolunteersDonorsDashboard() {
         </div>
       )}
 
-      {/* MODAL 1: Create Campaign */}
-      {isCampaignModalOpen && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md p-6 space-y-4">
-            <h3 className="text-base font-bold text-white">Create Disaster Appeal Campaign</h3>
-            <form onSubmit={handleCreateCampaign} className="space-y-3 text-xs">
+      {/* StepFlow Modal: Record Donation */}
+      {isDonationModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+        >
+          <div className="bg-surface border border-line w-full max-w-lg p-6 sm:p-7 rounded-2xl shadow-2xl space-y-5 text-fg font-ui">
+            <div className="flex justify-between items-center pb-4 border-b border-line">
               <div>
-                <label className="block text-gray-400 mb-1">Campaign Title</label>
+                <span className="text-xs font-bold text-muted font-mono uppercase tracking-wider">
+                  Step {donationStep} of 2 · {donationStep === 1 ? "Contribution Details" : "Review & Submit"}
+                </span>
+                <h3 className="text-xl font-extrabold text-fg mt-0.5">
+                  {donationStep === 1 ? "Record Relief Donation" : "Verify Contribution"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDonationModalOpen(false)}
+                aria-label="Close"
+                className="text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface-subtle transition"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateDonation} className="space-y-4">
+              {donationStep === 1 ? (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                      Target Humanitarian Appeal *
+                    </label>
+                    <select
+                      required
+                      value={newDonation.campaignId}
+                      onChange={(e) =>
+                        setNewDonation({ ...newDonation, campaignId: e.target.value })
+                      }
+                      className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                    >
+                      <option value="">Select a Campaign</option>
+                      {campaigns.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {donors.length > 0 ? (
+                    <div>
+                      <div className="flex justify-between items-center mb-1.5">
+                        <label className="block text-xs font-bold text-muted uppercase tracking-wider">
+                          Select Registered Donor *
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setIsDonorModalOpen(true)}
+                          className="text-xs underline font-semibold text-accent hover:text-accent-hover"
+                        >
+                          + Register new donor
+                        </button>
+                      </div>
+                      <select
+                        required
+                        value={newDonation.donorId}
+                        onChange={(e) => setNewDonation({ ...newDonation, donorId: e.target.value })}
+                        className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                      >
+                        <option value="">Select a Donor</option>
+                        {donors.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.name} ({d.type}) — {d.email}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <div className="p-4 bg-surface-subtle border border-line rounded-xl text-center space-y-2">
+                      <p className="font-semibold text-sm text-fg">No donors registered yet</p>
+                      <p className="text-xs text-muted">A donor profile is required to attach the contribution.</p>
+                      <button
+                        type="button"
+                        onClick={() => setIsDonorModalOpen(true)}
+                        className="h-9 px-4 bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold rounded-lg shadow-xs transition"
+                      >
+                        Register donor profile now
+                      </button>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                      Amount (LKR) *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      value={newDonation.amount}
+                      onChange={(e) =>
+                        setNewDonation({
+                          ...newDonation,
+                          amount: parseFloat(e.target.value) || 0,
+                        })
+                      }
+                      className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-base font-mono font-bold text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                    />
+                    <p className="text-xs font-mono text-muted mt-1">
+                      Formatted: LKR {Number(newDonation.amount).toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                      Description / Purpose
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Flash flood relief supplies"
+                      value={newDonation.description}
+                      onChange={(e) =>
+                        setNewDonation({ ...newDonation, description: e.target.value })
+                      }
+                      className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                    />
+                  </div>
+                </>
+              ) : (
+                /* STEP 2: REVIEW */
+                <div className="space-y-3.5">
+                  <div className="bg-surface-subtle border border-line p-4 rounded-xl space-y-2 text-sm">
+                    <p className="font-semibold text-muted text-xs uppercase tracking-wider">Summary of contribution:</p>
+                    <p className="text-2xl font-mono font-extrabold text-fg">
+                      LKR {Number(newDonation.amount).toLocaleString()}
+                    </p>
+                    <p className="text-xs text-muted">
+                      <strong className="text-fg">Target Appeal:</strong>{" "}
+                      {campaigns.find((c) => c.id === newDonation.campaignId)?.title || "Selected Campaign"}
+                    </p>
+                    <p className="text-xs text-muted">
+                      <strong className="text-fg">Donor:</strong>{" "}
+                      {donors.find((d) => d.id === newDonation.donorId)?.name || newDonation.donorId}
+                    </p>
+                    {newDonation.description && (
+                      <p className="text-xs text-muted">
+                        <strong className="text-fg">Memo:</strong> {newDonation.description}
+                      </p>
+                    )}
+                  </div>
+
+                  {newDonation.amount >= 100000 && (
+                    <div className="bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 p-3.5 rounded-xl text-xs font-medium flex items-center gap-2.5">
+                      <Flag className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                      <div>
+                        <p className="font-bold">Compliance Review Triggered (≥ LKR 100,000)</p>
+                        <p className="text-[11px] opacity-90">This transaction will be flagged in the forensic ledger.</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
+                {donationStep === 2 && (
+                  <button
+                    type="button"
+                    onClick={() => setDonationStep(1)}
+                    className="h-10 px-4 bg-surface border border-line hover:bg-surface-subtle text-fg font-semibold text-xs rounded-lg transition"
+                  >
+                    Back to edit
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsDonationModalOpen(false)}
+                  className="h-10 px-4 bg-surface border border-line hover:bg-surface-subtle text-muted hover:text-fg font-semibold text-xs rounded-lg transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="h-10 px-5 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs rounded-lg shadow-xs transition"
+                >
+                  {donationStep === 1 ? "Continue to review" : "Confirm donation"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Launch Campaign */}
+      {isCampaignModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+        >
+          <div className="bg-surface border border-line w-full max-w-md p-6 sm:p-7 rounded-2xl shadow-2xl space-y-5 text-fg font-ui">
+            <div className="flex justify-between items-center pb-4 border-b border-line">
+              <h3 className="text-xl font-extrabold text-fg">Launch Relief Appeal</h3>
+              <button
+                type="button"
+                onClick={() => setIsCampaignModalOpen(false)}
+                aria-label="Close"
+                className="text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface-subtle transition"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateCampaign} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                  Appeal Title *
+                </label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Flash Flood Relief Galle"
                   value={newCampaign.title}
                   onChange={(e) => setNewCampaign({ ...newCampaign, title: e.target.value })}
-                  className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                 />
               </div>
+
               <div>
-                <label className="block text-gray-400 mb-1">Target Amount (LKR)</label>
+                <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                  Target Amount (LKR) *
+                </label>
                 <input
                   type="number"
                   required
@@ -524,32 +811,36 @@ export function VolunteersDonorsDashboard() {
                   onChange={(e) =>
                     setNewCampaign({ ...newCampaign, targetAmount: parseFloat(e.target.value) || 0 })
                   }
-                  className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-base font-mono font-bold text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                 />
               </div>
+
               <div>
-                <label className="block text-gray-400 mb-1">Start Date</label>
+                <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                  Start Date *
+                </label>
                 <input
                   type="date"
                   required
                   value={newCampaign.startDate}
                   onChange={(e) => setNewCampaign({ ...newCampaign, startDate: e.target.value })}
-                  className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setIsCampaignModalOpen(false)}
-                  className="px-3 py-1.5 bg-gray-800 text-gray-300 rounded-lg"
+                  className="h-10 px-4 bg-surface border border-line hover:bg-surface-subtle text-muted hover:text-fg font-semibold text-xs rounded-lg transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg"
+                  className="h-10 px-5 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs rounded-lg shadow-xs transition"
                 >
-                  Launch Campaign
+                  Launch appeal
                 </button>
               </div>
             </form>
@@ -557,95 +848,82 @@ export function VolunteersDonorsDashboard() {
         </div>
       )}
 
-      {/* MODAL 2: Record Donation */}
-      {isDonationModalOpen && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md p-6 space-y-4">
-            <h3 className="text-base font-bold text-white">Record Donation</h3>
-            <form onSubmit={handleCreateDonation} className="space-y-3 text-xs">
+      {/* Modal: Register Donor */}
+      {isDonorModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+        >
+          <div className="bg-surface border border-line w-full max-w-md p-6 sm:p-7 rounded-2xl shadow-2xl space-y-5 text-fg font-ui">
+            <div className="flex justify-between items-center pb-4 border-b border-line">
+              <h3 className="text-xl font-extrabold text-fg">Register Donor Profile</h3>
+              <button
+                type="button"
+                onClick={() => setIsDonorModalOpen(false)}
+                aria-label="Close"
+                className="text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface-subtle transition"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleRegisterDonor} className="space-y-4">
               <div>
-                <label className="block text-gray-400 mb-1">Campaign</label>
-                <select
+                <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                  Donor Legal Name *
+                </label>
+                <input
+                  type="text"
                   required
-                  value={newDonation.campaignId}
-                  onChange={(e) => setNewDonation({ ...newDonation, campaignId: e.target.value })}
-                  className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                  placeholder="e.g. John Doe or Red Cross Relief Fund"
+                  value={newDonor.name}
+                  onChange={(e) => setNewDonor({ ...newDonor, name: e.target.value })}
+                  className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                  Donor Type *
+                </label>
+                <select
+                  value={newDonor.type}
+                  onChange={(e) => setNewDonor({ ...newDonor, type: e.target.value })}
+                  className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                 >
-                  <option value="">Select a Campaign</option>
-                  {campaigns.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title}
-                    </option>
-                  ))}
+                  <option value="Individual">Individual</option>
+                  <option value="Organisation">Organisation</option>
                 </select>
               </div>
+
               <div>
-                <label className="block text-gray-400 mb-1">Donor ID (GUID)</label>
+                <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                  Contact Email *
+                </label>
                 <input
-                  type="text"
+                  type="email"
                   required
-                  placeholder="Donor GUID"
-                  value={newDonation.donorId}
-                  onChange={(e) => setNewDonation({ ...newDonation, donorId: e.target.value })}
-                  className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500 font-mono text-[11px]"
-                />
-                {donors.length > 0 && (
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    <span className="text-[10px] text-gray-500">Known donors:</span>
-                    {donors.map((d) => (
-                      <button
-                        type="button"
-                        key={d.id}
-                        onClick={() => setNewDonation({ ...newDonation, donorId: d.id })}
-                        className="text-[10px] text-emerald-400 hover:underline"
-                      >
-                        {d.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div>
-                <label className="block text-gray-400 mb-1">Amount (LKR)</label>
-                <input
-                  type="number"
-                  required
-                  min={1}
-                  value={newDonation.amount}
-                  onChange={(e) =>
-                    setNewDonation({ ...newDonation, amount: parseFloat(e.target.value) || 0 })
-                  }
-                  className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
-                />
-                {newDonation.amount >= 100000 && (
-                  <p className="text-[10px] text-amber-400 mt-1">
-                    ⚠️ Amounts ≥ 100,000 will be automatically flagged for AML review.
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className="block text-gray-400 mb-1">Description / Memo</label>
-                <input
-                  type="text"
-                  placeholder="Optional memo"
-                  value={newDonation.description}
-                  onChange={(e) => setNewDonation({ ...newDonation, description: e.target.value })}
-                  className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                  placeholder="donor@example.com"
+                  value={newDonor.email}
+                  onChange={(e) => setNewDonor({ ...newDonor, email: e.target.value })}
+                  className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
                 <button
                   type="button"
-                  onClick={() => setIsDonationModalOpen(false)}
-                  className="px-3 py-1.5 bg-gray-800 text-gray-300 rounded-lg"
+                  onClick={() => setIsDonorModalOpen(false)}
+                  className="h-10 px-4 bg-surface border border-line hover:bg-surface-subtle text-muted hover:text-fg font-semibold text-xs rounded-lg transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg"
+                  className="h-10 px-5 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs rounded-lg shadow-xs transition"
                 >
-                  Submit Donation
+                  Save donor
                 </button>
               </div>
             </form>
@@ -653,37 +931,60 @@ export function VolunteersDonorsDashboard() {
         </div>
       )}
 
-      {/* MODAL 3: Register Volunteer */}
+      {/* Modal: Register Volunteer */}
       {isVolunteerModalOpen && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md p-6 space-y-4">
-            <h3 className="text-base font-bold text-white">Register Field Volunteer</h3>
-            <form onSubmit={handleRegisterVolunteer} className="space-y-3 text-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+        >
+          <div className="bg-surface border border-line w-full max-w-lg p-6 sm:p-7 rounded-2xl shadow-2xl space-y-5 text-fg font-ui">
+            <div className="flex justify-between items-center pb-4 border-b border-line">
+              <h3 className="text-xl font-extrabold text-fg">Register Field Volunteer</h3>
+              <button
+                type="button"
+                onClick={() => setIsVolunteerModalOpen(false)}
+                aria-label="Close"
+                className="text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface-subtle transition"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleRegisterVolunteer} className="space-y-4">
               <div>
-                <label className="block text-gray-400 mb-1">Full Name</label>
+                <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                  Full Legal Name *
+                </label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Kasun Perera"
                   value={newVolunteer.fullName}
                   onChange={(e) => setNewVolunteer({ ...newVolunteer, fullName: e.target.value })}
-                  className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                 />
               </div>
+
               <div>
-                <label className="block text-gray-400 mb-1">Phone Number</label>
+                <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                  Phone Contact *
+                </label>
                 <input
-                  type="text"
+                  type="tel"
                   required
                   placeholder="+94 77 123 4567"
                   value={newVolunteer.phone}
                   onChange={(e) => setNewVolunteer({ ...newVolunteer, phone: e.target.value })}
-                  className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2">
+
+              <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-gray-400 mb-1">Latitude</label>
+                  <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                    Latitude
+                  </label>
                   <input
                     type="number"
                     step="0.0001"
@@ -692,11 +993,13 @@ export function VolunteersDonorsDashboard() {
                     onChange={(e) =>
                       setNewVolunteer({ ...newVolunteer, latitude: parseFloat(e.target.value) || 0 })
                     }
-                    className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                   />
                 </div>
                 <div>
-                  <label className="block text-gray-400 mb-1">Longitude</label>
+                  <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                    Longitude
+                  </label>
                   <input
                     type="number"
                     step="0.0001"
@@ -705,28 +1008,40 @@ export function VolunteersDonorsDashboard() {
                     onChange={(e) =>
                       setNewVolunteer({ ...newVolunteer, longitude: parseFloat(e.target.value) || 0 })
                     }
-                    className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                   />
                 </div>
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setIsVolunteerModalOpen(false)}
-                  className="px-3 py-1.5 bg-gray-800 text-gray-300 rounded-lg"
+                  className="h-10 px-4 bg-surface border border-line hover:bg-surface-subtle text-muted hover:text-fg font-semibold text-xs rounded-lg transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg"
+                  className="h-10 px-5 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs rounded-lg shadow-xs transition"
                 >
-                  Save Volunteer
+                  Save volunteer
                 </button>
               </div>
             </form>
           </div>
         </div>
+      )}
+
+      {/* Undo Toast */}
+      {undoMessage && (
+        <UndoToast
+          message={undoMessage}
+          onUndo={() => {
+            if (undoAction) undoAction();
+          }}
+          onDismiss={() => setUndoMessage(null)}
+        />
       )}
     </div>
   );

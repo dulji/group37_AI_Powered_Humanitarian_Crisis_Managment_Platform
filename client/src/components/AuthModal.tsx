@@ -1,137 +1,170 @@
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { X, Lock, Mail, ShieldAlert } from "lucide-react";
+import { X, Lock, Mail, ShieldAlert, Eye, EyeOff } from "lucide-react";
 
 interface AuthModalProps {
-    isOpen: boolean;
-    onClose: () => void;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
-    const { login, quickLogin, error } = useAuth();
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [loading, setLoading] = useState(false);
+  const { login, quickLogin, error } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-    if (!isOpen) return null;
+  if (!isOpen) return null;
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-        try {
-            await login(email, password);
-            onClose();
-        } catch {
-            // Error handled by AuthContext
-        } finally {
-            setLoading(false);
-        }
-    };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await login(email, password);
+      onClose();
+    } catch {
+      // Handled by AuthContext
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const handleQuick = async (role: "admin" | "manager" | "responder") => {
-        setLoading(true);
-        try {
-            await quickLogin(role);
-            onClose();
-        } catch {
-            // Handled
-        } finally {
-            setLoading(false);
-        }
-    };
+  const handleQuick = async (role: "admin" | "manager" | "responder") => {
+    setLoading(true);
+    try {
+      await quickLogin(role);
+      onClose();
+    } catch {
+      // Handled
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
-                <button
-                    onClick={onClose}
-                    className="absolute top-5 right-5 text-gray-400 hover:text-white"
-                >
-                    <X className="h-5 w-5" />
-                </button>
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+    >
+      <div className="bg-surface border border-line w-full max-w-md p-6 sm:p-7 rounded-2xl shadow-2xl relative text-fg font-ui space-y-5">
+        {/* Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-5 right-5 text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface-subtle transition"
+        >
+          <X className="h-5 w-5" />
+        </button>
 
-                <div className="flex items-center space-x-3 mb-4">
-                    <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center">
-                        <ShieldAlert className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                        <h2 className="text-lg font-bold text-white">Crisis Management Sign In</h2>
-                        <p className="text-xs text-gray-400">Secure JWT Authentication</p>
-                    </div>
-                </div>
-
-                {error && (
-                    <div className="mb-4 p-3 bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs rounded-xl">
-                        {error}
-                    </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-300 mb-1">Email</label>
-                        <div className="relative">
-                            <Mail className="h-4 w-4 text-gray-500 absolute left-3 top-3" />
-                            <input
-                                type="email"
-                                required
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder="user@crisis.org"
-                                className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2.5 text-white focus:outline-none focus:border-sky-500"
-                            />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-300 mb-1">Password</label>
-                        <div className="relative">
-                            <Lock className="h-4 w-4 text-gray-500 absolute left-3 top-3" />
-                            <input
-                                type="password"
-                                required
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="••••••••"
-                                className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2.5 text-white focus:outline-none focus:border-sky-500"
-                            />
-                        </div>
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-sky-500/20 text-sm transition"
-                    >
-                        {loading ? "Signing In..." : "Sign In with Password"}
-                    </button>
-                </form>
-
-                <div className="mt-5 pt-4 border-t border-gray-800">
-                    <p className="text-[11px] text-gray-400 text-center uppercase tracking-wider font-semibold mb-2">
-                        1-Click Test Accounts (From Seeder)
-                    </p>
-                    <div className="grid grid-cols-3 gap-2 text-xs">
-                        <button
-                            onClick={() => handleQuick("admin")}
-                            className="p-2 bg-gray-800 hover:bg-gray-750 border border-gray-700 rounded-lg text-sky-400 font-semibold truncate"
-                        >
-                            SuperAdmin
-                        </button>
-                        <button
-                            onClick={() => handleQuick("manager")}
-                            className="p-2 bg-gray-800 hover:bg-gray-750 border border-gray-700 rounded-lg text-indigo-400 font-semibold truncate"
-                        >
-                            CrisisManager
-                        </button>
-                        <button
-                            onClick={() => handleQuick("responder")}
-                            className="p-2 bg-gray-800 hover:bg-gray-750 border border-gray-700 rounded-lg text-emerald-400 font-semibold truncate"
-                        >
-                            Responder
-                        </button>
-                    </div>
-                </div>
-            </div>
+        {/* Modal Header */}
+        <div className="flex items-center gap-3 pb-3 border-b border-line">
+          <div className="h-10 w-10 bg-accent/10 border border-accent/20 rounded-lg flex items-center justify-center shrink-0 text-accent">
+            <ShieldAlert className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 id="auth-modal-title" className="text-xl font-extrabold text-fg">
+              Sign In to CrisisSync
+            </h2>
+            <p className="text-xs text-muted">
+              Secure role-based incident operations
+            </p>
+          </div>
         </div>
-    );
+
+        {/* Error Display */}
+        {error && (
+          <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-600 rounded-lg text-xs font-semibold">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="auth-email" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+              Email Address
+            </label>
+            <div className="relative">
+              <Mail className="h-4 w-4 text-muted absolute left-3.5 top-3" />
+              <input
+                id="auth-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@crisis.org"
+                className="w-full h-10 bg-surface border border-line-strong rounded-lg pl-10 pr-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="auth-pass" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="h-4 w-4 text-muted absolute left-3.5 top-3" />
+              <input
+                id="auth-pass"
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full h-10 bg-surface border border-line-strong rounded-lg pl-10 pr-10 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2.5 top-2.5 text-muted hover:text-fg p-1 rounded-md"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full h-11 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-sm rounded-lg shadow-xs hover:shadow transition mt-2 flex items-center justify-center"
+          >
+            {loading ? "Authenticating..." : "Sign in"}
+          </button>
+        </form>
+
+        {/* Demo Accounts */}
+        <div className="pt-3 border-t border-line">
+          <p className="text-xs font-semibold text-muted uppercase tracking-wider text-center mb-2.5">
+            Quick-fill demo roles:
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => handleQuick("admin")}
+              className="h-9 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs transition text-center"
+            >
+              SuperAdmin
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuick("manager")}
+              className="h-9 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs transition text-center"
+            >
+              Manager
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuick("responder")}
+              className="h-9 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs transition text-center"
+            >
+              Responder
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 };

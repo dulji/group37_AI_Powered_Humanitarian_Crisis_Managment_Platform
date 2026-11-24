@@ -137,3 +137,67 @@ export interface VolunteerTask {
     assignedAt: string;
     completedAt?: string;
 }
+
+// 6. Member 5 - Citizen Profiles & Public Alerts DTOs
+export interface CitizenProfile {
+    id: string;
+    userId: string;
+    householdSize: number;
+    preferredLanguage: string;
+    phone?: string;
+    address?: string;
+    accessibilityNeeds?: string;
+    latitude?: number;
+    longitude?: number;
+    createdAt: string;
+    updatedAt?: string;
+}
+
+export interface CreateCitizenProfileRequest {
+    userId: string;
+    householdSize: number;
+    preferredLanguage: string;
+    phone?: string;
+    address?: string;
+    accessibilityNeeds?: string;
+    latitude?: number;
+    longitude?: number;
+}
+
+export interface PublicAlert {
+    id: string;
+    crisisEventId: string;
+    title: string;
+    message: string;
+    language: string;
+    severity: string; // "Critical" | "Warning" | "Advisory"
+    publishedById: string;
+    publishedAt: string;
+    expiresAt?: string;
+}
+
+export interface CreatePublicAlertRequest {
+    crisisEventId: string;
+    title: string;
+    message: string;
+    language: string;
+    severity: string;
+    publishedById: string;
+    expiresAt?: string;
+}
+
+export interface CitizenFeedback {
+    id: string;
+    citizenProfileId: string;
+    rating: number;
+    comments: string;
+    createdAt: string;
+}
+
+export interface CreateCitizenFeedbackRequest {
+    citizenProfileId: string;
+    rating: number;
+    comments: string;
+}
+
+
