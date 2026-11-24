@@ -5,6 +5,7 @@ import { StatusStrip } from "./components/StatusStrip";
 import { AuthModal } from "./components/AuthModal";
 import { OrganisationsDashboard } from "./components/OrganisationsDashboard";
 import { VolunteersDonorsDashboard } from "./components/VolunteersDonorsDashboard";
+import { CrisesRequestsDashboard } from "./components/CrisesRequestsDashboard";
 import { CitizenPortalDashboard } from "./components/CitizenPortalDashboard";
 import { Building2, AlertTriangle, Home, Users, HeartHandshake } from "lucide-react";
 
@@ -26,11 +27,10 @@ export function MainApp() {
           <button
             type="button"
             onClick={() => setActiveTab("organisations")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
-              activeTab === "organisations"
-                ? "bg-accent/10 text-accent font-bold"
-                : "text-muted hover:text-fg hover:bg-surface-subtle"
-            }`}
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${activeTab === "organisations"
+              ? "bg-accent/10 text-accent font-bold"
+              : "text-muted hover:text-fg hover:bg-surface-subtle"
+              }`}
           >
             <Building2 className="h-4 w-4" />
             <span>1. Organisations (M1)</span>
@@ -39,11 +39,10 @@ export function MainApp() {
           <button
             type="button"
             onClick={() => setActiveTab("crises")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
-              activeTab === "crises"
-                ? "bg-accent/10 text-accent font-bold"
-                : "text-muted hover:text-fg hover:bg-surface-subtle"
-            }`}
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${activeTab === "crises"
+              ? "bg-accent/10 text-accent font-bold"
+              : "text-muted hover:text-fg hover:bg-surface-subtle"
+              }`}
           >
             <AlertTriangle className="h-4 w-4" />
             <span>2. Crises & Requests (M2)</span>
@@ -52,11 +51,10 @@ export function MainApp() {
           <button
             type="button"
             onClick={() => setActiveTab("shelters")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
-              activeTab === "shelters"
-                ? "bg-accent/10 text-accent font-bold"
-                : "text-muted hover:text-fg hover:bg-surface-subtle"
-            }`}
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${activeTab === "shelters"
+              ? "bg-accent/10 text-accent font-bold"
+              : "text-muted hover:text-fg hover:bg-surface-subtle"
+              }`}
           >
             <Home className="h-4 w-4" />
             <span>3. Shelters & Inventory (M3)</span>
@@ -65,11 +63,10 @@ export function MainApp() {
           <button
             type="button"
             onClick={() => setActiveTab("citizens")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
-              activeTab === "citizens"
-                ? "bg-accent/10 text-accent font-bold"
-                : "text-muted hover:text-fg hover:bg-surface-subtle"
-            }`}
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${activeTab === "citizens"
+              ? "bg-accent/10 text-accent font-bold"
+              : "text-muted hover:text-fg hover:bg-surface-subtle"
+              }`}
           >
             <Users className="h-4 w-4" />
             <span>4. Citizen Portal (M5)</span>
@@ -78,11 +75,10 @@ export function MainApp() {
           <button
             type="button"
             onClick={() => setActiveTab("volunteers")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
-              activeTab === "volunteers"
-                ? "bg-accent/10 text-accent font-bold"
-                : "text-muted hover:text-fg hover:bg-surface-subtle"
-            }`}
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${activeTab === "volunteers"
+              ? "bg-accent/10 text-accent font-bold"
+              : "text-muted hover:text-fg hover:bg-surface-subtle"
+              }`}
           >
             <HeartHandshake className="h-4 w-4" />
             <span>5. Volunteers & Donors (M6)</span>
@@ -94,19 +90,7 @@ export function MainApp() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === "organisations" && <OrganisationsDashboard />}
 
-        {activeTab === "crises" && (
-          <div className="bg-surface border border-line rounded-xl p-10 text-center max-w-2xl mx-auto space-y-4 shadow-card">
-            <div className="h-12 w-12 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-center justify-center mx-auto text-amber-600">
-              <AlertTriangle className="h-6 w-6" />
-            </div>
-            <h3 className="text-xl font-bold text-fg">
-              Crisis Management & Request Dispatching
-            </h3>
-            <p className="text-sm text-muted max-w-lg mx-auto">
-              Owned by Member 2 (Janithi). Will connect the crisis incident reporting pipeline and assistance triage.
-            </p>
-          </div>
-        )}
+        {activeTab === "crises" && <CrisesRequestsDashboard />}
 
         {activeTab === "shelters" && (
           <div className="bg-surface border border-line rounded-xl p-10 text-center max-w-2xl mx-auto space-y-4 shadow-card">

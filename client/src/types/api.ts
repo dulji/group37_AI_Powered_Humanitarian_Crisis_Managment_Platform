@@ -200,4 +200,39 @@ export interface CreateCitizenFeedbackRequest {
     comments: string;
 }
 
+// 7. Member 2 - Crisis Events & Assistance Requests DTOs
+export interface CrisisEvent {
+    id: string;
+    name: string;
+    type: string; // "Flood", "Landslide", "Cyclone", "Tsunami"
+    severity: string; // "Level 3 - Catastrophic", "Level 2 - Severe", "Level 1 - Moderate"
+    location: string;
+    startedAt: string;
+    status: string; // "Active", "Contained", "Resolved"
+    activeRequestsCount: number;
+}
 
+export interface AssistanceRequest {
+    id: string;
+    citizenId: string;
+    crisisEventId: string;
+    category: string; // "Evacuation", "Medical", "FoodWater", "SearchRescue", "Shelter"
+    urgency: string; // "Immediate", "High", "Medium", "Low"
+    description: string;
+    latitude: number;
+    longitude: number;
+    status: string; // "Pending", "TriageReview", "Dispatched", "Resolved", "Duplicate"
+    priority: number;
+    isPossibleDuplicate: boolean;
+    duplicateOfId?: string | null;
+}
+
+export interface CreateAssistanceRequest {
+    citizenId: string;
+    crisisEventId: string;
+    category: string;
+    urgency: string;
+    description: string;
+    latitude: number;
+    longitude: number;
+}
