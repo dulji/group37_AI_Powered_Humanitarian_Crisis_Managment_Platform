@@ -173,3 +173,137 @@ export interface VolunteerTask {
     assignedAt: string;
     completedAt?: string;
 }
+
+
+// 6. Member 5 - Citizen Profiles & Public Alerts DTOs
+export interface CitizenProfile {
+    id: string;
+    userId: string;
+    householdSize: number;
+    preferredLanguage: string;
+    phone?: string;
+    address?: string;
+    accessibilityNeeds?: string;
+    latitude?: number;
+    longitude?: number;
+    createdAt: string;
+    updatedAt?: string;
+}
+
+export interface CreateCitizenProfileRequest {
+    userId: string;
+    householdSize: number;
+    preferredLanguage: string;
+    phone?: string;
+    address?: string;
+    accessibilityNeeds?: string;
+    latitude?: number;
+    longitude?: number;
+}
+
+export interface PublicAlert {
+    id: string;
+    crisisEventId: string;
+    title: string;
+    message: string;
+    language: string;
+    severity: string; // "Critical" | "Warning" | "Advisory"
+    publishedById: string;
+    publishedAt: string;
+    expiresAt?: string;
+}
+
+export interface CreatePublicAlertRequest {
+    crisisEventId: string;
+    title: string;
+    message: string;
+    language: string;
+    severity: string;
+    publishedById: string;
+    expiresAt?: string;
+}
+
+export interface CitizenFeedback {
+    id: string;
+    citizenProfileId: string;
+    rating: number;
+    comments: string;
+    createdAt: string;
+}
+
+export interface CreateCitizenFeedbackRequest {
+    citizenProfileId: string;
+    rating: number;
+    comments: string;
+}
+
+// 7. Member 2 - Crisis Events & Assistance Requests DTOs
+export interface CrisisEvent {
+    id: string;
+    name: string;
+    type: string; // "Flood", "Landslide", "Cyclone", "Tsunami"
+    severity: string; // "Level 3 - Catastrophic", "Level 2 - Severe", "Level 1 - Moderate"
+    location: string;
+    startedAt: string;
+    status: string; // "Active", "Contained", "Resolved"
+    activeRequestsCount: number;
+}
+
+export interface AssistanceRequest {
+    id: string;
+    citizenId: string;
+    crisisEventId: string;
+    category: string; // "Evacuation", "Medical", "FoodWater", "SearchRescue", "Shelter"
+    urgency: string; // "Immediate", "High", "Medium", "Low"
+    description: string;
+    latitude: number;
+    longitude: number;
+    status: string; // "Pending", "TriageReview", "Dispatched", "Resolved", "Duplicate"
+    priority: number;
+    isPossibleDuplicate: boolean;
+    duplicateOfId?: string | null;
+}
+
+export interface CreateAssistanceRequest {
+    citizenId: string;
+    crisisEventId: string;
+    category: string;
+    urgency: string;
+    description: string;
+    latitude: number;
+    longitude: number;
+}
+
+// 4. Shelter DTOs - Member 3
+export interface Shelter {
+    id: string;
+    name: string;
+    address: string;
+    capacity: number;
+    occupancy: number;
+    availableCapacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}
+
+export interface CreateShelterRequest {
+    name: string;
+    address: string;
+    capacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}
+
+export interface UpdateShelterRequest {
+    name: string;
+    address: string;
+    capacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}

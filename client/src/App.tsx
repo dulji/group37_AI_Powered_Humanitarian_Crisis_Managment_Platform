@@ -1,128 +1,131 @@
+
 import { useState } from "react";
 import { AuthProvider } from "./context/AuthContext";
 import { Navbar } from "./components/Navbar";
+import { StatusStrip } from "./components/StatusStrip";
 import { AuthModal } from "./components/AuthModal";
 import { OrganisationsDashboard } from "./components/OrganisationsDashboard";
 import { VolunteersDonorsDashboard } from "./components/VolunteersDonorsDashboard";
-import { Building2, AlertTriangle, Home, Users, HeartHandshake , Package} from "lucide-react";
+import { CrisesRequestsDashboard } from "./components/CrisesRequestsDashboard";
+import { CitizenPortalDashboard } from "./components/CitizenPortalDashboard";
 import { SheltersDashboard } from "./components/SheltersDashboard";
 import { ResourcesDashboard } from "./components/ResourcesDashboard";
+import {
+  Building2,
+  AlertTriangle,
+  Home,
+  Users,
+  HeartHandshake,
+  Package
+} from "lucide-react";
 
 export function MainApp() {
   const [activeTab, setActiveTab] = useState<string>("organisations");
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-bg text-fg flex flex-col font-ui antialiased">
       <Navbar onOpenLogin={() => setIsLoginModalOpen(true)} />
 
-      {/* Tabbed Navigation Bar */}
-      <div className="border-b border-gray-800 bg-gray-900/40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 sm:space-x-4 overflow-x-auto">
+      <StatusStrip online={true} outboxPendingCount={0} aiMode="Standard" />
+
+      <nav aria-label="Modules" className="border-b border-line bg-surface shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 sm:space-x-2 overflow-x-auto py-2">
+
           <button
+            type="button"
             onClick={() => setActiveTab("organisations")}
-            className={`flex items-center space-x-2 py-3 px-3 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap transition ${activeTab === "organisations"
-              ? "border-sky-500 text-sky-400"
-              : "border-transparent text-gray-400 hover:text-gray-200"
-              }`}
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+              activeTab === "organisations"
+                ? "bg-accent/10 text-accent font-bold"
+                : "text-muted hover:text-fg hover:bg-surface-subtle"
+            }`}
           >
             <Building2 className="h-4 w-4" />
-            <span>Relief Organisations (M1 Lead)</span>
+            <span>1. Organisations (M1)</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab("crises")}
-            className={`flex items-center space-x-2 py-3 px-3 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap transition ${activeTab === "crises"
-              ? "border-sky-500 text-sky-400"
-              : "border-transparent text-gray-400 hover:text-gray-200"
-              }`}
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+              activeTab === "crises"
+                ? "bg-accent/10 text-accent font-bold"
+                : "text-muted hover:text-fg hover:bg-surface-subtle"
+            }`}
           >
             <AlertTriangle className="h-4 w-4" />
-            <span>Crises & Requests (M2)</span>
+            <span>2. Crises & Requests (M2)</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab("shelters")}
-            className={`flex items-center space-x-2 py-3 px-3 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap transition ${activeTab === "shelters"
-              ? "border-sky-500 text-sky-400"
-              : "border-transparent text-gray-400 hover:text-gray-200"
-              }`}
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+              activeTab === "shelters"
+                ? "bg-accent/10 text-accent font-bold"
+                : "text-muted hover:text-fg hover:bg-surface-subtle"
+            }`}
           >
             <Home className="h-4 w-4" />
-            <span>Shelters (M3)</span>
+            <span>3. Shelters (M3)</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab("resources")}
-            className={`flex items-center space-x-2 py-3 px-3 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap transition 
-              ${
-             activeTab === "resources"
-            ? "border-sky-500 text-sky-400"
-            : "border-transparent text-gray-400   hover:text-gray-200"
-  }`}
->
-  <Package className="h-4 w-4" />
-  <span>Emergency Inventory & Resources (M3)</span>
-</button>
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+              activeTab === "resources"
+                ? "bg-accent/10 text-accent font-bold"
+                : "text-muted hover:text-fg hover:bg-surface-subtle"
+            }`}
+          >
+            <Package className="h-4 w-4" />
+            <span>Emergency Inventory & Resources (M3)</span>
+          </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab("citizens")}
-            className={`flex items-center space-x-2 py-3 px-3 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap transition ${activeTab === "citizens"
-              ? "border-sky-500 text-sky-400"
-              : "border-transparent text-gray-400 hover:text-gray-200"
-              }`}
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+              activeTab === "citizens"
+                ? "bg-accent/10 text-accent font-bold"
+                : "text-muted hover:text-fg hover:bg-surface-subtle"
+            }`}
           >
             <Users className="h-4 w-4" />
-            <span>Citizen Portal (M5)</span>
+            <span>4. Citizen Portal (M5)</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab("volunteers")}
-            className={`flex items-center space-x-2 py-3 px-3 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap transition ${activeTab === "volunteers"
-              ? "border-sky-500 text-sky-400"
-              : "border-transparent text-gray-400 hover:text-gray-200"
-              }`}
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+              activeTab === "volunteers"
+                ? "bg-accent/10 text-accent font-bold"
+                : "text-muted hover:text-fg hover:bg-surface-subtle"
+            }`}
           >
             <HeartHandshake className="h-4 w-4" />
-            <span>Volunteers & Donors (M6)</span>
+            <span>5. Volunteers & Donors (M6)</span>
           </button>
-        </div>
-      </div>
 
-      {/* Main Content Area */}
+        </div>
+      </nav>
+
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === "organisations" && <OrganisationsDashboard />}
-
-        {activeTab === "crises" && (
-          <div className="bg-gray-900/50 border border-gray-800 rounded-2xl p-12 text-center text-gray-400">
-            <AlertTriangle className="h-10 w-10 mx-auto text-amber-500 mb-2" />
-            <h3 className="text-lg font-bold text-white">Crisis Management & Request Dispatching</h3>
-            <p className="text-xs text-gray-500 mt-1">
-              Owned by Member 2 (Janithi). Will plug in AssistanceRequest endpoints upon merge.
-            </p>
-          </div>
-        )}
-
+        {activeTab === "crises" && <CrisesRequestsDashboard />}
         {activeTab === "shelters" && <SheltersDashboard />}
-
         {activeTab === "resources" && <ResourcesDashboard />}
-
-
-        
-        {activeTab === "citizens" && (
-          <div className="bg-gray-900/50 border border-gray-800 rounded-2xl p-12 text-center text-gray-400">
-            <Users className="h-10 w-10 mx-auto text-purple-400 mb-2" />
-            <h3 className="text-lg font-bold text-white">Citizen Portal & Public Alerts</h3>
-            <p className="text-xs text-gray-500 mt-1">
-              Owned by Member 5 (Uththara). Will connect PublicAlerts and Citizen Feedback upon merge.
-            </p>
-          </div>
-        )}
-
+        {activeTab === "citizens" && <CitizenPortalDashboard />}
         {activeTab === "volunteers" && <VolunteersDonorsDashboard />}
       </main>
 
-      <AuthModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} />
+      <AuthModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+      />
     </div>
   );
 }
