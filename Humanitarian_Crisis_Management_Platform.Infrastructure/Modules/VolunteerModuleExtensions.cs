@@ -1,5 +1,6 @@
 using Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
 using Humanitarian_Crisis_Management_Platform.Application.Donations;
+using Humanitarian_Crisis_Management_Platform.Application.Metrics;
 using Humanitarian_Crisis_Management_Platform.Application.Volunteers;
 using Humanitarian_Crisis_Management_Platform.Infrastructure.Donations;
 using Humanitarian_Crisis_Management_Platform.Infrastructure.Volunteers;
@@ -22,6 +23,8 @@ public static class VolunteerModuleExtensions
 
         services.AddScoped<IDonorRepository, DonorRepository>();
         services.AddScoped<IDonorService, DonorService>();
+
+        services.AddScoped<IMetricsService, MetricsService>();
 
         return services;
     }

@@ -7,6 +7,7 @@ import { OrganisationsDashboard } from "./components/OrganisationsDashboard";
 import { VolunteersDonorsDashboard } from "./components/VolunteersDonorsDashboard";
 import { CrisesRequestsDashboard } from "./components/CrisesRequestsDashboard";
 import { CitizenPortalDashboard } from "./components/CitizenPortalDashboard";
+import { SheltersDashboard } from "./components/SheltersDashboard";
 import { Building2, AlertTriangle, Home, Users, HeartHandshake } from "lucide-react";
 
 export function MainApp() {
@@ -92,19 +93,11 @@ export function MainApp() {
 
         {activeTab === "crises" && <CrisesRequestsDashboard />}
 
-        {activeTab === "shelters" && (
-          <div className="bg-surface border border-line rounded-xl p-10 text-center max-w-2xl mx-auto space-y-4 shadow-card">
-            <div className="h-12 w-12 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-center justify-center mx-auto text-blue-600">
-              <Home className="h-6 w-6" />
-            </div>
-            <h3 className="text-xl font-bold text-fg">
-              Shelters & Emergency Resource Allocation
-            </h3>
-            <p className="text-sm text-muted max-w-lg mx-auto">
-              Owned by Member 3 (Rehan). Evacuation capacity tracking, resource stockpiles, and partner approvals.
-            </p>
-          </div>
-        )}
+        {activeTab === "organisations" && <OrganisationsDashboard />}
+        {activeTab === "crises" && <CrisesRequestsDashboard />}
+        {activeTab === "shelters" && <SheltersDashboard />}
+        {activeTab === "citizens" && <CitizenPortalDashboard />}
+        {activeTab === "volunteers" && <VolunteersDonorsDashboard />}
 
         {activeTab === "citizens" && <CitizenPortalDashboard />}
 

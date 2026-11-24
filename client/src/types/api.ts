@@ -1,4 +1,5 @@
-// 1. Domain Enums matching C# Domain (erasableSyntaxOnly compliant)
+
+// 1. Domain Enums matching C# Domain
 export const OrganisationType = {
     Government: 0,
     NonGovernmental: 1,
@@ -7,14 +8,15 @@ export const OrganisationType = {
     CommunityGroup: 4,
 } as const;
 
-export type OrganisationType = (typeof OrganisationType)[keyof typeof OrganisationType];
+export type OrganisationType =
+    (typeof OrganisationType)[keyof typeof OrganisationType];
 
 export const OrganisationTypeLabels: Record<number, string> = {
     [OrganisationType.Government]: "Government Agency",
     [OrganisationType.NonGovernmental]: "Non-Governmental (NGO)",
     [OrganisationType.UnitedNations]: "United Nations (UN)",
     [OrganisationType.PrivateSector]: "Private Sector",
-    [OrganisationType.CommunityGroup]: "Community Group",
+    [OrganisationType.CommunityGroup]: "CommunityGroup",
 };
 
 // 2. Auth DTOs
@@ -54,7 +56,41 @@ export interface CreateOrganisationRequest {
     address?: string;
 }
 
-// 4. Member 6 - Donor & Campaign DTOs
+// 4. Shelter DTOs - Member 3
+export interface Shelter {
+    id: string;
+    name: string;
+    address: string;
+    capacity: number;
+    occupancy: number;
+    availableCapacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}
+
+export interface CreateShelterRequest {
+    name: string;
+    address: string;
+    capacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}
+
+export interface UpdateShelterRequest {
+    name: string;
+    address: string;
+    capacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}
+
+// 5. Member 6 - Donor & Campaign DTOs
 export interface Donor {
     id: string;
     userId: string;
@@ -107,7 +143,7 @@ export interface CreateDonationRequest {
     description: string;
 }
 
-// 5. Member 6 - Volunteer & Task DTOs
+// 6. Member 6 - Volunteer & Task DTOs
 export interface Volunteer {
     id: string;
     userId: string;
@@ -137,6 +173,7 @@ export interface VolunteerTask {
     assignedAt: string;
     completedAt?: string;
 }
+
 
 // 6. Member 5 - Citizen Profiles & Public Alerts DTOs
 export interface CitizenProfile {
@@ -235,4 +272,38 @@ export interface CreateAssistanceRequest {
     description: string;
     latitude: number;
     longitude: number;
+}
+
+// 4. Shelter DTOs - Member 3
+export interface Shelter {
+    id: string;
+    name: string;
+    address: string;
+    capacity: number;
+    occupancy: number;
+    availableCapacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}
+
+export interface CreateShelterRequest {
+    name: string;
+    address: string;
+    capacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}
+
+export interface UpdateShelterRequest {
+    name: string;
+    address: string;
+    capacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
 }
