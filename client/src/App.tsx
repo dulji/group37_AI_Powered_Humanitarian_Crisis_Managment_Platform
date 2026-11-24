@@ -4,8 +4,9 @@ import { Navbar } from "./components/Navbar";
 import { AuthModal } from "./components/AuthModal";
 import { OrganisationsDashboard } from "./components/OrganisationsDashboard";
 import { VolunteersDonorsDashboard } from "./components/VolunteersDonorsDashboard";
-import { Building2, AlertTriangle, Home, Users, HeartHandshake } from "lucide-react";
+import { Building2, AlertTriangle, Home, Users, HeartHandshake , Package} from "lucide-react";
 import { SheltersDashboard } from "./components/SheltersDashboard";
+import { ResourcesDashboard } from "./components/ResourcesDashboard";
 
 export function MainApp() {
   const [activeTab, setActiveTab] = useState<string>("organisations");
@@ -48,8 +49,21 @@ export function MainApp() {
               }`}
           >
             <Home className="h-4 w-4" />
-            <span>Shelters & Inventory (M3)</span>
+            <span>Shelters (M3)</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab("resources")}
+            className={`flex items-center space-x-2 py-3 px-3 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap transition 
+              ${
+             activeTab === "resources"
+            ? "border-sky-500 text-sky-400"
+            : "border-transparent text-gray-400   hover:text-gray-200"
+  }`}
+>
+  <Package className="h-4 w-4" />
+  <span>Emergency Inventory & Resources (M3)</span>
+</button>
 
           <button
             onClick={() => setActiveTab("citizens")}
@@ -90,6 +104,8 @@ export function MainApp() {
         )}
 
         {activeTab === "shelters" && <SheltersDashboard />}
+
+        {activeTab === "resources" && <ResourcesDashboard />}
 
 
         
