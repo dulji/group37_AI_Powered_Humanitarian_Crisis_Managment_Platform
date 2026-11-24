@@ -53,3 +53,38 @@ export interface CreateOrganisationRequest {
     contactPhone?: string;
     address?: string;
 }
+
+
+// 4. Shelter DTOs
+export interface Shelter {
+    id: string;
+    name: string;
+    address: string;
+    capacity: number;
+    occupancy: number;
+    availableCapacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}
+
+export interface CreateShelterRequest {
+    name: string;
+    address: string;
+    capacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}
+
+export interface UpdateShelterRequest {
+    name: string;
+    address: string;
+    capacity: number;
+    latitude: number;
+    longitude: number;
+    isAccessible: boolean;
+    facilities: string;
+}

@@ -4,6 +4,7 @@ import { Navbar } from "./components/Navbar";
 import { AuthModal } from "./components/AuthModal";
 import { OrganisationsDashboard } from "./components/OrganisationsDashboard";
 import { Building2, AlertTriangle, Home, Users, HeartHandshake } from "lucide-react";
+import { SheltersDashboard } from "./components/SheltersDashboard";
 
 export function MainApp() {
   const [activeTab, setActiveTab] = useState<string>("organisations");
@@ -87,16 +88,10 @@ export function MainApp() {
           </div>
         )}
 
-        {activeTab === "shelters" && (
-          <div className="bg-gray-900/50 border border-gray-800 rounded-2xl p-12 text-center text-gray-400">
-            <Home className="h-10 w-10 mx-auto text-indigo-400 mb-2" />
-            <h3 className="text-lg font-bold text-white">Shelters & Resource Allocation</h3>
-            <p className="text-xs text-gray-500 mt-1">
-              Owned by Member 3 (Rehan). Will plug in Shelter & Inventory endpoints upon merge.
-            </p>
-          </div>
-        )}
+        {activeTab === "shelters" && <SheltersDashboard />}
 
+
+        
         {activeTab === "citizens" && (
           <div className="bg-gray-900/50 border border-gray-800 rounded-2xl p-12 text-center text-gray-400">
             <Users className="h-10 w-10 mx-auto text-purple-400 mb-2" />
