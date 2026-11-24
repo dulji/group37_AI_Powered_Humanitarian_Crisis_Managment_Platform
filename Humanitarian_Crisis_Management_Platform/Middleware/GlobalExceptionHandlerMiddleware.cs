@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Humanitarian_Crisis_Management_Platform.Application.Common.Exceptions;
+using Microsoft.EntityFrameworkCore;
 
 namespace Humanitarian_Crisis_Management_Platform.Middleware;
 
@@ -42,6 +43,10 @@ public class GlobalExceptionHandlerMiddleware
             case BadRequestException badRequestEx:
                 statusCode = HttpStatusCode.BadRequest;
                 message = badRequestEx.Message;
+                break;
+            case DbUpdateConcurrencyException:
+                statusCode = HttpStatusCode.Conflict;
+                message = "This record was modified by another user. Please refresh and try again.";
                 break;
             case UnauthorizedAccessException:
                 statusCode = HttpStatusCode.Unauthorized;

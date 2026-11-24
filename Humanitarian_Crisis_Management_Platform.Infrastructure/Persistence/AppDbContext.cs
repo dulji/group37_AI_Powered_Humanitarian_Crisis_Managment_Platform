@@ -30,6 +30,16 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<Donation> Donations => Set<Donation>();
     
+    // Member 3: shelters, resources, inventory, and allocations
+    public DbSet<Shelter> Shelters => Set<Shelter>();
+    public DbSet<Resource> Resources => Set<Resource>();
+    public DbSet<InventoryRecord> InventoryRecords => Set<InventoryRecord>();
+    public DbSet<ShelterAllocation> ShelterAllocations => Set<ShelterAllocation>();
+    public DbSet<ResourceAssignment> ResourceAssignments => Set<ResourceAssignment>();
+
+    public DbSet<PartnerResourceRequest> PartnerResourceRequests
+    => Set<PartnerResourceRequest>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
