@@ -53,3 +53,87 @@ export interface CreateOrganisationRequest {
     contactPhone?: string;
     address?: string;
 }
+
+// 4. Member 6 - Donor & Campaign DTOs
+export interface Donor {
+    id: string;
+    userId: string;
+    name: string;
+    type: string;
+    email: string;
+}
+
+export interface RegisterDonorRequest {
+    userId: string;
+    name: string;
+    type: string;
+    email: string;
+}
+
+export interface Campaign {
+    id: string;
+    crisisEventId: string;
+    title: string;
+    targetAmount: number;
+    startDate: string;
+    endDate?: string;
+    status: string;
+}
+
+export interface CreateCampaignRequest {
+    crisisEventId: string;
+    title: string;
+    targetAmount: number;
+    startDate: string;
+    endDate?: string;
+}
+
+export interface Donation {
+    id: string;
+    donorId: string;
+    campaignId: string;
+    type: string;
+    amount: number;
+    description: string;
+    isFlagged: boolean;
+    donatedAt: string;
+}
+
+export interface CreateDonationRequest {
+    donorId: string;
+    campaignId: string;
+    type: string;
+    amount: number;
+    description: string;
+}
+
+// 5. Member 6 - Volunteer & Task DTOs
+export interface Volunteer {
+    id: string;
+    userId: string;
+    fullName: string;
+    phone: string;
+    latitude: number;
+    longitude: number;
+    isVerified: boolean;
+    status: string;
+    createdAt: string;
+}
+
+export interface RegisterVolunteerRequest {
+    userId: string;
+    fullName: string;
+    phone: string;
+    latitude: number;
+    longitude: number;
+}
+
+export interface VolunteerTask {
+    id: string;
+    volunteerId: string;
+    requestId: string;
+    description: string;
+    status: string;
+    assignedAt: string;
+    completedAt?: string;
+}
