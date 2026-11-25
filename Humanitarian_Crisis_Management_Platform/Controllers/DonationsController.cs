@@ -1,12 +1,14 @@
 ﻿using Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
 using Humanitarian_Crisis_Management_Platform.Application.Donations;
 using Humanitarian_Crisis_Management_Platform.Dtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Humanitarian_Crisis_Management_Platform.Controllers;
 
 [ApiController]
 [Route("api")]
+[Authorize]
 public class DonationsController : ControllerBase
 {
     private readonly IDonorService _service;
@@ -26,6 +28,7 @@ public class DonationsController : ControllerBase
     }
 
     [HttpGet("donors")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<ActionResult<List<DonorResponse>>> GetDonors(CancellationToken ct)
     {
         var list = await _service.GetDonorsAsync(ct);
@@ -33,6 +36,7 @@ public class DonationsController : ControllerBase
     }
 
     [HttpGet("donors/{id:guid}")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<ActionResult<DonorResponse>> GetDonor(Guid id, CancellationToken ct)
     {
         return Ok(DonorResponse.From(await _service.GetDonorAsync(id, ct)));
@@ -40,6 +44,7 @@ public class DonationsController : ControllerBase
 
     // ---- Campaigns ----
     [HttpPost("campaigns")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<ActionResult<CampaignResponse>> CreateCampaign(CreateCampaignRequest request, CancellationToken ct)
     {
         var c = await _service.CreateCampaignAsync(
@@ -48,6 +53,7 @@ public class DonationsController : ControllerBase
     }
 
     [HttpGet("campaigns")]
+    [AllowAnonymous]
     public async Task<ActionResult<List<CampaignResponse>>> GetCampaigns([FromQuery] string? status, CancellationToken ct)
     {
         var list = await _service.GetCampaignsAsync(status, ct);
@@ -55,12 +61,14 @@ public class DonationsController : ControllerBase
     }
 
     [HttpGet("campaigns/{id:guid}")]
+    [AllowAnonymous]
     public async Task<ActionResult<CampaignResponse>> GetCampaign(Guid id, CancellationToken ct)
     {
         return Ok(CampaignResponse.From(await _service.GetCampaignAsync(id, ct)));
     }
 
     [HttpPut("campaigns/{id:guid}")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<ActionResult<CampaignResponse>> UpdateCampaign(Guid id, UpdateCampaignRequest request, CancellationToken ct)
     {
         var c = await _service.UpdateCampaignAsync(id,
@@ -69,6 +77,7 @@ public class DonationsController : ControllerBase
     }
 
     [HttpGet("campaigns/{id:guid}/total")]
+    [AllowAnonymous]
     public async Task<ActionResult<CampaignTotalResponse>> GetCampaignTotal(Guid id, CancellationToken ct)
     {
         return Ok(new CampaignTotalResponse(id, await _service.GetCampaignTotalAsync(id, ct)));
@@ -84,6 +93,7 @@ public class DonationsController : ControllerBase
     }
 
     [HttpGet("donations")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<ActionResult<List<DonationResponse>>> GetDonations(
         [FromQuery] Guid? donorId, [FromQuery] Guid? campaignId, [FromQuery] bool? isFlagged, CancellationToken ct)
     {
@@ -92,6 +102,7 @@ public class DonationsController : ControllerBase
     }
 
     [HttpPut("donations/{id:guid}/flag")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<ActionResult<DonationResponse>> FlagDonation(Guid id, CancellationToken ct)
     {
         return Ok(DonationResponse.From(await _service.FlagDonationAsync(id, ct)));
