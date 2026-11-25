@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Color Palette - Modern Humanitarian Slate & Terracotta */
+  --accent: #EA580C;          /* Warm humanitarian terracotta/orange */
+  --accent-hover: #C2410C;
+  --on-accent: #FFFFFF;       /* Clean white text on accent */
+  --bg: #F8FAFC;              /* Calm slate-50 canvas */
+  --surface: #FFFFFF;         /* Crisp elevated white card surface */
+  --surface-subtle: #F1F5F9;  /* Slate-100 secondary container */
+  --fg: #0F172A;              /* Slate-900 primary text */
+  --muted: #64748B;           /* Slate-500 secondary text */
+  --line: #E2E8F0;            /* 1px subtle divider border */
+  --line-strong: #CBD5E1;     /* 1px form input border */
+  --focus: #EA580C;
+
+  /* Typography */
+  --font-ui: "Atkinson Hyperlegible", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  /* Geometry & Touch Targets */
+  --radius: 10px;
+  --target: 44px;
+  --target-primary: 52px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #F97316;
+    --accent-hover: #EA580C;
+    --on-accent: #0B0F17;
+    --bg: #0B0F17;              /* Deep slate/navy dark background */
+    --surface: #131B2A;         /* Elevated dark slate surface */
+    --surface-subtle: #1E293B;  /* Slate-800 secondary */
+    --fg: #F8FAFC;              /* Light primary text */
+    --muted: #94A3B8;           /* Muted secondary text */
+    --line: #1E293B;            /* Subtle dark divider */
+    --line-strong: #334155;     /* Dark form border */
+    --focus: #F97316;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --accent: #F97316;
+  --accent-hover: #EA580C;
+  --on-accent: #0B0F17;
+  --bg: #0B0F17;              /* Deep slate/navy dark background */
+  --surface: #131B2A;         /* Elevated dark slate surface */
+  --surface-subtle: #1E293B;  /* Slate-800 secondary */
+  --fg: #F8FAFC;              /* Light primary text */
+  --muted: #94A3B8;           /* Muted secondary text */
+  --line: #1E293B;            /* Subtle dark divider */
+  --line-strong: #334155;     /* Dark form border */
+  --focus: #F97316;
+  color-scheme: dark;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums slashed-zero;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus) !important;
+  outline-offset: 2px !important;
+}

@@ -14,7 +14,7 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
         builder.Property(x => x.Recipient).IsRequired().HasMaxLength(320);
         builder.Property(x => x.Message).IsRequired().HasMaxLength(2000);
         builder.Property(x => x.Status).IsRequired().HasMaxLength(30);
-        // Same event + same channel can only be stored once: no duplicate notifications
+        
         builder.HasIndex(x => new { x.EventId, x.Channel }).IsUnique();
     }
 }
