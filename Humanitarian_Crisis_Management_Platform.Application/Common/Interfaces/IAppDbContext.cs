@@ -1,8 +1,4 @@
-using Microsoft.EntityFrameworkCore;
-using Humanitarian_Crisis_Management_Platform.Domain.Entities;
-
-
-namespace Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
+﻿namespace Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
 
 public interface IAppDbContext
 {
@@ -14,6 +10,6 @@ public interface IAppDbContext
     DbSet<ResourceAssignment> ResourceAssignments { get; }
 
     DbSet<PartnerResourceRequest> PartnerResourceRequests { get; }
+    DbSet<AssistanceRequest> AssistanceRequests { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
-
