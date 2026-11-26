@@ -27,16 +27,22 @@ export function MainApp() {
   const [isOnline, setIsOnline] = useState<boolean>(true);
 
   useEffect(() => {
-    apiClient
-      .get("/system/status")
-      .then((res) => {
-        setAiMode(res.data.isAiLive ? "Gemini" : "Standard");
-        setIsOnline(res.data.online ?? true);
-      })
-      .catch(() => {
-        setAiMode("Standard");
-        setIsOnline(false);
-      });
+    const checkStatus = () => {
+      apiClient
+        .get("/system/status")
+        .then((res) => {
+          setAiMode(res.data.isAiLive ? "Gemini" : "Standard");
+          setIsOnline(res.data.online ?? true);
+        })
+        .catch(() => {
+          setAiMode("Standard");
+          setIsOnline(false);
+        });
+    };
+
+    checkStatus();
+    const interval = setInterval(checkStatus, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   return (

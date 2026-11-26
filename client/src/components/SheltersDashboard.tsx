@@ -170,13 +170,10 @@ export function SheltersDashboard() {
 
     return (
         <div className="space-y-6">
-            {/* Module Eyebrow Header */}
+            {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-line pb-5">
                 <div>
-                    <span className="text-xs font-mono font-bold tracking-wider uppercase text-accent">
-                        Module 3 · Logistics & Evacuation Infrastructure
-                    </span>
-                    <h2 className="text-2xl sm:text-3xl font-extrabold text-fg mt-0.5">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
                         Emergency Shelters & Safe Havens
                     </h2>
                     <p className="text-sm text-muted mt-1">

@@ -107,4 +107,10 @@ using (var scope = app.Services.CreateScope())
     await seeder.SeedAsync();
 }
 
+app.MapGet("/api/system/status", (IConfiguration config) =>
+{
+    var hasGemini = !string.IsNullOrWhiteSpace(config["Gemini:ApiKey"]);
+    return Results.Ok(new { isAiLive = hasGemini, online = true });
+});
+
 app.Run();

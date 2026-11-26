@@ -278,10 +278,7 @@ export const CitizenPortalDashboard: React.FC = () => {
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-line">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-            Module 5 · Citizen Protection & Public Alerts
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-fg mt-0.5">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
             Citizen Emergency Portal
           </h2>
           <p className="text-sm text-muted mt-1">
