@@ -20,6 +20,11 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<GeocodedLocation> GeocodedLocations => Set<GeocodedLocation>();
+    
+    // ---- Member 5: Citizen Portal & Alerts ----
+    public DbSet<CitizenProfile> CitizenProfiles => Set<CitizenProfile>();
+    public DbSet<PublicAlert> PublicAlerts => Set<PublicAlert>();
+    public DbSet<Feedback> Feedbacks => Set<Feedback>();
     // --- Member 2: crises, requests, audit and AI decisions ---
     public DbSet<CrisisEvent> CrisisEvents => Set<CrisisEvent>();
     public DbSet<OperationalArea> OperationalAreas => Set<OperationalArea>();
