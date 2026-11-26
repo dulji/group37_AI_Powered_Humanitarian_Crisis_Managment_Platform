@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { ShieldAlert, LogOut, LogIn, Languages, Sun, Moon } from "lucide-react";
+import { ShieldAlert, LogOut, LogIn, Languages, Sun, Moon, User } from "lucide-react";
 
 interface NavbarProps {
   onOpenLogin: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
-  const { user, isAuthenticated, logout, quickLogin } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const [lang, setLang] = useState<"en" | "si" | "ta">("en");
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
@@ -49,7 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
           </div>
         </div>
 
-        {/* Controls: Language, Theme, Role, Auth */}
+        {/* Controls: Language, Theme, Auth */}
         <div className="flex items-center gap-2.5 flex-wrap">
           {/* Language Switcher */}
           <div className="flex items-center rounded-lg border border-line bg-surface-subtle p-0.5 text-xs font-semibold">
@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
             <button
               type="button"
               onClick={() => setLang("en")}
-              className={`px-2.5 py-1 rounded-md transition ${
+              className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
                 lang === "en"
                   ? "bg-surface text-fg shadow-xs font-bold"
                   : "text-muted hover:text-fg"
@@ -68,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
             <button
               type="button"
               onClick={() => setLang("si")}
-              className={`px-2.5 py-1 rounded-md transition ${
+              className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
                 lang === "si"
                   ? "bg-surface text-fg shadow-xs font-bold"
                   : "text-muted hover:text-fg"
@@ -79,7 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
             <button
               type="button"
               onClick={() => setLang("ta")}
-              className={`px-2.5 py-1 rounded-md transition ${
+              className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
                 lang === "ta"
                   ? "bg-surface text-fg shadow-xs font-bold"
                   : "text-muted hover:text-fg"
@@ -94,66 +94,37 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
             type="button"
             onClick={toggleTheme}
             title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            className="h-9 px-2.5 bg-surface border border-line rounded-lg text-fg hover:bg-surface-subtle flex items-center gap-1.5 text-xs font-semibold shadow-xs transition"
+            className="h-9 px-2.5 bg-surface border border-line rounded-lg text-fg hover:bg-surface-subtle flex items-center gap-1.5 text-xs font-semibold shadow-xs transition cursor-pointer"
           >
             {isDark ? <Sun className="h-4 w-4 text-accent" /> : <Moon className="h-4 w-4 text-muted" />}
             <span className="hidden md:inline">{isDark ? "Light" : "Dark"}</span>
           </button>
 
-          {/* Demo Roles */}
-          <div className="hidden lg:flex items-center rounded-lg border border-line bg-surface-subtle p-0.5 text-xs font-semibold">
-            <span className="text-muted px-2 text-[11px] font-mono">Role:</span>
-            <button
-              type="button"
-              onClick={() => quickLogin("admin")}
-              className={`px-2.5 py-1 rounded-md transition ${
-                user?.role === "SuperAdmin"
-                  ? "bg-surface text-fg shadow-xs font-bold"
-                  : "text-muted hover:text-fg"
-              }`}
-            >
-              SuperAdmin
-            </button>
-            <button
-              type="button"
-              onClick={() => quickLogin("manager")}
-              className={`px-2.5 py-1 rounded-md transition ${
-                user?.role === "CrisisManager"
-                  ? "bg-surface text-fg shadow-xs font-bold"
-                  : "text-muted hover:text-fg"
-              }`}
-            >
-              Manager
-            </button>
-            <button
-              type="button"
-              onClick={() => quickLogin("responder")}
-              className={`px-2.5 py-1 rounded-md transition ${
-                user?.role === "FieldResponder" || user?.role === "ReliefCoordinator"
-                  ? "bg-surface text-fg shadow-xs font-bold"
-                  : "text-muted hover:text-fg"
-              }`}
-            >
-              Responder
-            </button>
-          </div>
-
-          {/* Auth Action */}
+          {/* Auth Action & Active User Profile */}
           {isAuthenticated ? (
-            <button
-              type="button"
-              onClick={logout}
-              title={`Signed in as ${user?.email} (${user?.role})`}
-              className="h-9 px-3.5 bg-surface border border-line rounded-lg text-fg hover:bg-surface-subtle flex items-center gap-1.5 text-xs font-semibold shadow-xs transition"
-            >
-              <LogOut className="h-3.5 w-3.5 text-muted" />
-              <span>Log out</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-surface-subtle border border-line rounded-lg text-xs">
+                <User className="h-3.5 w-3.5 text-accent" />
+                <span className="font-semibold text-fg">{user?.email}</span>
+                <span className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 bg-surface border border-line rounded text-muted">
+                  {user?.role}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={logout}
+                title="Sign out of CrisisSync"
+                className="h-9 px-3 bg-surface border border-line rounded-lg text-fg hover:bg-surface-subtle flex items-center gap-1.5 text-xs font-semibold shadow-xs transition cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5 text-muted" />
+                <span>Log out</span>
+              </button>
+            </div>
           ) : (
             <button
               type="button"
               onClick={onOpenLogin}
-              className="h-9 px-4 bg-accent hover:bg-accent-hover text-on-accent rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition"
+              className="h-9 px-4 bg-accent hover:bg-accent-hover text-on-accent rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition cursor-pointer"
             >
               <LogIn className="h-3.5 w-3.5" />
               <span>Sign in</span>

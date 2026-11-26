@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import {
   Package,
   Plus,
@@ -24,6 +25,12 @@ type FormMode = "create" | "edit";
 type StockMode = "stock-in" | "dispatch";
 
 export function ResourcesDashboard() {
+  const { user } = useAuth();
+  const canManageResources =
+    user?.role === "SuperAdmin" ||
+    user?.role === "CrisisManager" ||
+    user?.role === "LogisticsOfficer";
+
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -233,7 +240,7 @@ export function ResourcesDashboard() {
           <div className="flex items-center gap-2 text-sky-400 mb-2">
             <Package size={22} />
             <span className="text-sm font-semibold uppercase tracking-wider">
-              Member 3 · Resource Management
+              Resource Management
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-white">
@@ -244,13 +251,15 @@ export function ResourcesDashboard() {
           </p>
         </div>
 
-        <button
-          onClick={openCreateForm}
-          className="flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-500 text-white px-4 py-3 rounded-lg font-semibold transition"
-        >
-          <Plus size={18} />
-          Add Resource
-        </button>
+        {canManageResources && (
+          <button
+            onClick={openCreateForm}
+            className="flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-500 text-white px-4 py-3 rounded-lg font-semibold transition cursor-pointer"
+          >
+            <Plus size={18} />
+            Add Resource
+          </button>
+        )}
       </div>
 
       {/* Error message */}
@@ -396,50 +405,56 @@ export function ResourcesDashboard() {
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2">
-                        <button
-                          title="Edit resource"
-                          onClick={() => openEditForm(resource)}
-                          className="p-2 rounded hover:bg-gray-700 text-sky-400"
-                        >
-                          <Pencil size={16} />
-                        </button>
-                        <button
-                          title="Stock in"
-                          onClick={() => openStockForm(resource, "stock-in")}
-                          disabled={!resource.isActive}
-                          className="p-2 rounded hover:bg-gray-700 text-emerald-400 disabled:opacity-30"
-                        >
-                          <ArrowDownToLine size={16} />
-                        </button>
-                        <button
-                          title="Dispatch stock"
-                          onClick={() => openStockForm(resource, "dispatch")}
-                          disabled={!resource.isActive}
-                          className="p-2 rounded hover:bg-gray-700 text-amber-400 disabled:opacity-30"
-                        >
-                          <Truck size={16} />
-                        </button>
+                        {canManageResources && (
+                          <>
+                            <button
+                              title="Edit resource"
+                              onClick={() => openEditForm(resource)}
+                              className="p-2 rounded hover:bg-gray-700 text-sky-400 cursor-pointer"
+                            >
+                              <Pencil size={16} />
+                            </button>
+                            <button
+                              title="Stock in"
+                              onClick={() => openStockForm(resource, "stock-in")}
+                              disabled={!resource.isActive}
+                              className="p-2 rounded hover:bg-gray-700 text-emerald-400 disabled:opacity-30 cursor-pointer"
+                            >
+                              <ArrowDownToLine size={16} />
+                            </button>
+                            <button
+                              title="Dispatch stock"
+                              onClick={() => openStockForm(resource, "dispatch")}
+                              disabled={!resource.isActive}
+                              className="p-2 rounded hover:bg-gray-700 text-amber-400 disabled:opacity-30 cursor-pointer"
+                            >
+                              <Truck size={16} />
+                            </button>
+                          </>
+                        )}
                         <button
                           title="Inventory history"
                           onClick={() => viewHistory(resource)}
-                          className="p-2 rounded hover:bg-gray-700 text-purple-400"
+                          className="p-2 rounded hover:bg-gray-700 text-purple-400 cursor-pointer"
                         >
                           <History size={16} />
                         </button>
                         <button
                           title="Alternative resources"
                           onClick={() => viewAlternatives(resource)}
-                          className="p-2 rounded hover:bg-gray-700 text-cyan-400"
+                          className="p-2 rounded hover:bg-gray-700 text-cyan-400 cursor-pointer"
                         >
                           <Boxes size={16} />
                         </button>
-                        <button
-                          title="Delete resource"
-                          onClick={() => deleteResource(resource)}
-                          className="p-2 rounded hover:bg-gray-700 text-red-400"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                        {canManageResources && (
+                          <button
+                            title="Delete resource"
+                            onClick={() => deleteResource(resource)}
+                            className="p-2 rounded hover:bg-gray-700 text-red-400 cursor-pointer"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

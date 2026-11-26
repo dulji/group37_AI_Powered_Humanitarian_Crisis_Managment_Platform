@@ -1,12 +1,14 @@
 
 using Humanitarian_Crisis_Management_Platform.Application.Features.CitizenProfiles.DTOs;
 using Humanitarian_Crisis_Management_Platform.Application.Features.CitizenProfiles.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Humanitarian_Crisis_Management_Platform.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class CitizenProfilesController : ControllerBase
 {
     private readonly CitizenProfileService _service;

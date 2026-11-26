@@ -1,6 +1,7 @@
 
 using Humanitarian_Crisis_Management_Platform.Application.Features.PublicAlerts.DTOs;
 using Humanitarian_Crisis_Management_Platform.Application.Features.PublicAlerts.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Humanitarian_Crisis_Management_Platform.Controllers;
@@ -17,6 +18,7 @@ public class PublicAlertsController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<PublicAlertDto>>> GetAll(
         CancellationToken cancellationToken)
     {
@@ -25,6 +27,7 @@ public class PublicAlertsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [AllowAnonymous]
     public async Task<ActionResult<PublicAlertDto>> GetById(
         Guid id,
         CancellationToken cancellationToken)
@@ -34,6 +37,7 @@ public class PublicAlertsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<ActionResult<PublicAlertDto>> Create(
         [FromBody] CreatePublicAlertDto dto,
         CancellationToken cancellationToken)
@@ -47,6 +51,7 @@ public class PublicAlertsController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<ActionResult<PublicAlertDto>> Update(
         Guid id,
         [FromBody] UpdatePublicAlertDto dto,
@@ -57,6 +62,7 @@ public class PublicAlertsController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<IActionResult> Delete(
         Guid id,
         CancellationToken cancellationToken)

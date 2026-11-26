@@ -103,6 +103,11 @@ const INITIAL_REQUESTS: AssistanceRequest[] = [
 
 export const CrisesRequestsDashboard: React.FC = () => {
     const { user } = useAuth();
+    const canTriage =
+        user?.role === "SuperAdmin" ||
+        user?.role === "CrisisManager" ||
+        user?.role === "FieldResponder";
+
     const [subTab, setSubTab] = useState<"triage" | "crises">("triage");
 
     const [crises] = useState<CrisisEvent[]>(INITIAL_CRISES);
@@ -397,26 +402,30 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                                 <span>AI Triage Active</span>
                                             </div>
 
-                                            <div className="flex items-center gap-2">
-                                                {req.status !== "Dispatched" && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleUpdateStatus(req.id, "Dispatched")}
-                                                        className="h-8 px-3 bg-surface border border-line hover:bg-surface-subtle text-fg font-semibold rounded-lg shadow-xs transition"
-                                                    >
-                                                        Dispatch Responders
-                                                    </button>
-                                                )}
-                                                {req.status !== "Resolved" && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleUpdateStatus(req.id, "Resolved")}
-                                                        className="h-8 px-3 bg-accent hover:bg-accent-hover text-on-accent font-semibold rounded-lg shadow-xs transition"
-                                                    >
-                                                        Mark Resolved
-                                                    </button>
-                                                )}
-                                            </div>
+                                            {canTriage ? (
+                                                <div className="flex items-center gap-2">
+                                                    {req.status !== "Dispatched" && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleUpdateStatus(req.id, "Dispatched")}
+                                                            className="h-8 px-3 bg-surface border border-line hover:bg-surface-subtle text-fg font-semibold rounded-lg shadow-xs transition cursor-pointer"
+                                                        >
+                                                            Dispatch Responders
+                                                        </button>
+                                                    )}
+                                                    {req.status !== "Resolved" && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleUpdateStatus(req.id, "Resolved")}
+                                                            className="h-8 px-3 bg-accent hover:bg-accent-hover text-on-accent font-semibold rounded-lg shadow-xs transition cursor-pointer"
+                                                        >
+                                                            Mark Resolved
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            ) : (
+                                                <span className="text-muted text-xs font-mono">Status: {req.status}</span>
+                                            )}
                                         </div>
                                     </div>
                                 );

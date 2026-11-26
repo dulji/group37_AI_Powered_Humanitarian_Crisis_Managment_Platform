@@ -1,11 +1,13 @@
-﻿using Humanitarian_Crisis_Management_Platform.Application.Shelters.DTOs;
+using Humanitarian_Crisis_Management_Platform.Application.Shelters.DTOs;
 using Humanitarian_Crisis_Management_Platform.Application.Shelters.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Humanitarian_Crisis_Management_Platform.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class SheltersController : ControllerBase
 {
     private readonly IShelterService _shelterService;
@@ -16,6 +18,7 @@ public class SheltersController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> GetAllShelters()
     {
         var shelters = await _shelterService.GetAllSheltersAsync();
@@ -23,6 +26,7 @@ public class SheltersController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetShelterById(Guid id)
     {
         var shelter = await _shelterService.GetShelterByIdAsync(id);
@@ -34,6 +38,7 @@ public class SheltersController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "SuperAdmin,CrisisManager,ShelterManager")]
     public async Task<IActionResult> CreateShelter(CreateShelterDto dto)
     {
         var shelter = await _shelterService.CreateShelterAsync(dto);
@@ -45,6 +50,7 @@ public class SheltersController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager,ShelterManager")]
     public async Task<IActionResult> UpdateShelter(
         Guid id, UpdateShelterDto dto)
     {
@@ -57,6 +63,7 @@ public class SheltersController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<IActionResult> DeleteShelter(Guid id)
     {
         var deleted = await _shelterService.DeleteShelterAsync(id);

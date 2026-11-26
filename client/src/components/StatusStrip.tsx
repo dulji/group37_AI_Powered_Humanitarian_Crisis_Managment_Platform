@@ -45,7 +45,11 @@ export const StatusStrip: React.FC<StatusStripProps> = ({
           <span>
             AI Engine:{" "}
             <strong className="text-fg">
-              {aiMode === "Gemini" ? "Gemini 2.5 Pro" : "Standard Rules Engine"}
+              {aiMode === "Gemini" ? (
+                <span className="text-accent font-bold">Google Gemini 3.5 Flash (Live)</span>
+              ) : (
+                "Standard Rules Engine"
+              )}
             </strong>
           </span>
         </div>

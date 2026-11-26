@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useAuth } from "../context/AuthContext";
 import { shelterService } from "../api/shelterService";
 import type { Shelter, CreateShelterRequest } from "../types/api";
 import {
@@ -29,6 +30,9 @@ const emptyForm: CreateShelterRequest = {
 };
 
 export function SheltersDashboard() {
+    const { user } = useAuth();
+    const canManageShelters = user?.role === "SuperAdmin" || user?.role === "CrisisManager" || user?.role === "ShelterManager";
+
     const [shelters, setShelters] = useState<Shelter[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -185,19 +189,21 @@ export function SheltersDashboard() {
                         type="button"
                         onClick={() => void loadShelters()}
                         disabled={loading}
-                        className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle hover:border-line-strong text-fg text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition disabled:opacity-50"
+                        className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle hover:border-line-strong text-fg text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
                     >
                         <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
                         <span>Refresh</span>
                     </button>
-                    <button
-                        type="button"
-                        onClick={openCreateForm}
-                        className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
-                    >
-                        <Plus className="h-4 w-4" />
-                        <span>Register haven</span>
-                    </button>
+                    {canManageShelters && (
+                        <button
+                            type="button"
+                            onClick={openCreateForm}
+                            className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                        >
+                            <Plus className="h-4 w-4" />
+                            <span>Register haven</span>
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -391,24 +397,26 @@ export function SheltersDashboard() {
                                 </div>
 
                                 {/* Card Actions */}
-                                <div className="flex items-center justify-end gap-2 pt-4 mt-4 border-t border-line">
-                                    <button
-                                        type="button"
-                                        onClick={() => openEditForm(shelter)}
-                                        className="h-8 px-3 bg-surface border border-line hover:border-line-strong hover:bg-surface-subtle text-xs font-semibold rounded-lg text-fg shadow-xs flex items-center gap-1.5 transition"
-                                    >
-                                        <Pencil className="h-3.5 w-3.5 text-muted" />
-                                        <span>Edit</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => void handleDelete(shelter)}
-                                        className="h-8 px-2.5 bg-surface border border-line hover:bg-red-500/10 hover:border-red-500/20 text-muted hover:text-red-600 text-xs font-semibold rounded-lg shadow-xs transition"
-                                        title="Decommission shelter"
-                                    >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
-                                </div>
+                                {canManageShelters && (
+                                    <div className="flex items-center justify-end gap-2 pt-4 mt-4 border-t border-line">
+                                        <button
+                                            type="button"
+                                            onClick={() => openEditForm(shelter)}
+                                            className="h-8 px-3 bg-surface border border-line hover:border-line-strong hover:bg-surface-subtle text-xs font-semibold rounded-lg text-fg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                                        >
+                                            <Pencil className="h-3.5 w-3.5 text-muted" />
+                                            <span>Edit</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => void handleDelete(shelter)}
+                                            className="h-8 px-2.5 bg-surface border border-line hover:bg-red-500/10 hover:border-red-500/20 text-muted hover:text-red-600 text-xs font-semibold rounded-lg shadow-xs transition cursor-pointer"
+                                            title="Decommission shelter"
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         );
                     })}

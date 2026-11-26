@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useAuth } from "../context/AuthContext";
 import { apiClient } from "../api/apiClient";
 import type {
   Campaign,
@@ -23,6 +24,13 @@ import {
 import { UndoToast } from "./UndoToast";
 
 export function VolunteersDonorsDashboard() {
+  const { user } = useAuth();
+  const canManageFinancials = user?.role === "SuperAdmin" || user?.role === "CrisisManager";
+  const canManageVolunteers =
+    user?.role === "SuperAdmin" ||
+    user?.role === "CrisisManager" ||
+    user?.role === "FieldResponder";
+
   const [subTab, setSubTab] = useState<"donations" | "volunteers">("donations");
 
   // State
@@ -321,35 +329,37 @@ export function VolunteersDonorsDashboard() {
           {/* Action Row */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-2">
             <h3 className="text-lg font-bold text-fg">Disaster Relief Appeals</h3>
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setIsDonorModalOpen(true)}
-                className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Register donor</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsCampaignModalOpen(true)}
-                className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Launch campaign</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDonationStep(1);
-                  setIsDonationModalOpen(true);
-                }}
-                className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
-              >
-                <DollarSign className="h-4 w-4" />
-                <span>Record donation</span>
-              </button>
-            </div>
+            {canManageFinancials && (
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIsDonorModalOpen(true)}
+                  className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Register donor</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsCampaignModalOpen(true)}
+                  className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Launch campaign</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDonationStep(1);
+                    setIsDonationModalOpen(true);
+                  }}
+                  className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  <DollarSign className="h-4 w-4" />
+                  <span>Record donation</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Campaigns Table */}
@@ -493,14 +503,16 @@ export function VolunteersDonorsDashboard() {
           {/* Action Row */}
           <div className="flex justify-between items-center pt-2">
             <h3 className="text-lg font-bold text-fg">Field Responder Personnel</h3>
-            <button
-              type="button"
-              onClick={() => setIsVolunteerModalOpen(true)}
-              className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Register volunteer</span>
-            </button>
+            {canManageVolunteers && (
+              <button
+                type="button"
+                onClick={() => setIsVolunteerModalOpen(true)}
+                className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Register volunteer</span>
+              </button>
+            )}
           </div>
 
           {/* Volunteers Table */}
@@ -550,14 +562,20 @@ export function VolunteersDonorsDashboard() {
                           )}
                         </td>
                         <td className="py-3 px-5">
-                          {!v.isVerified && (
-                            <button
-                              type="button"
-                              onClick={() => handleVerifyVolunteer(v.id, v.fullName)}
-                              className="h-8 px-3 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs transition"
-                            >
-                              Verify credentials
-                            </button>
+                          {!v.isVerified ? (
+                            canManageVolunteers ? (
+                              <button
+                                type="button"
+                                onClick={() => handleVerifyVolunteer(v.id, v.fullName)}
+                                className="h-8 px-3 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs transition cursor-pointer"
+                              >
+                                Verify credentials
+                              </button>
+                            ) : (
+                              <span className="text-muted text-xs">Pending review</span>
+                            )
+                          ) : (
+                            <span className="text-muted text-xs font-mono">—</span>
                           )}
                         </td>
                       </tr>

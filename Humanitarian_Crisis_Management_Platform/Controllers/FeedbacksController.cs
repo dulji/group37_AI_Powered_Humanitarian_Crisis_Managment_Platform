@@ -1,11 +1,13 @@
-﻿using Humanitarian_Crisis_Management_Platform.Application.Features.Feedback.DTOs;
+using Humanitarian_Crisis_Management_Platform.Application.Features.Feedback.DTOs;
 using Humanitarian_Crisis_Management_Platform.Application.Features.Feedback.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Humanitarian_Crisis_Management_Platform.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class FeedbacksController : ControllerBase
 {
     private readonly FeedbackService _service;
@@ -64,6 +66,7 @@ public class FeedbacksController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "SuperAdmin,CrisisManager")]
     public async Task<IActionResult> Delete(
         Guid id,
         CancellationToken cancellationToken)
