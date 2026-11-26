@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { apiClient } from "../api/apiClient";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
+import { translationService } from "../api/translationService";
 import type {
     CrisisEvent,
     AssistanceRequest,
@@ -101,8 +103,24 @@ const INITIAL_REQUESTS: AssistanceRequest[] = [
     },
 ];
 
+const OFFLINE_REQUEST_TRANSLATIONS: Record<"si" | "ta", Record<string, string>> = {
+    si: {
+        "req-001": "පුද්ගලයින් 5 දෙනෙකුගෙන් යුත් පවුලක් වහලය මත සිරවී ඇත. ජල මට්ටම අඩි 6.5ක් දක්වා ඉහළ ගොස් ඇත. වැඩිහිටියන් දෙදෙනෙකුට පිහිනීමට නොහැක.",
+        "req-002": "දියවැඩියා රෝගියෙකුට හදිසි ඉන්සියුලින් ප්‍රතිකාර අවශ්‍ය වේ. ප්‍රාදේශීය ඖෂධසල ගංවතුරට හසුවී ඇත.",
+        "req-003": "අංක 42 පන්සල පාර ලිපිනයේ ගංවතුරෙන් මුදාගැනීමේ සහාය ඉල්ලා ඇත (req-001 ට සමාන ඛණ්ඩාංක).",
+        "req-004": "ළදරුවෙකු සහ වැඩිහිටියන් 3 දෙනෙකු සඳහා පානීය ජලය අවශ්‍ය වේ. ළිං ජලය අපවිත්‍ර වී ඇත.",
+    },
+    ta: {
+        "req-001": "5 பேர் கொண்ட குடும்பம் கூரையில் சிக்கியுள்ளது. நீர்மட்டம் 6.5 அடியாக உயர்ந்துள்ளது. இரு முதியவர்களால் நீந்த முடியாது.",
+        "req-002": "நீரிழிவு நோயாளிக்கு அவசர இன்சுலின் தேவைப்படுகிறது. உள்ளூர் மருந்தகம் வெள்ளத்தில் மூழ்கியுள்ளது.",
+        "req-003": "இலக்கம் 42 கோவில் வீதியில் வெள்ள மீட்பு கோரப்பட்டுள்ளது (req-001 போன்ற ஒருங்கிணைப்புகள்).",
+        "req-004": "ஒரு குழந்தை மற்றும் 3 பெரியவர்களுக்கு குடிநீர் தேவை. கிணற்று நீர் அசுத்தமடைந்துள்ளது.",
+    },
+};
+
 export const CrisesRequestsDashboard: React.FC = () => {
     const { user } = useAuth();
+    const { language, t } = useLanguage();
     const canTriage =
         user?.role === "SuperAdmin" ||
         user?.role === "CrisisManager" ||
@@ -115,6 +133,27 @@ export const CrisesRequestsDashboard: React.FC = () => {
     const [selectedUrgency, setSelectedUrgency] = useState<string>("ALL");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [translatedReqsMap, setTranslatedReqsMap] = useState<Record<string, string>>({});
+
+    useEffect(() => {
+        if (language === "en") {
+            setTranslatedReqsMap({});
+            return;
+        }
+
+        let isMounted = true;
+        const descriptions = requests.map((r) => r.description);
+        translationService.translateBatch(descriptions, language).then((translated) => {
+            if (!isMounted) return;
+            const newMap: Record<string, string> = {};
+            requests.forEach((r, i) => {
+                newMap[r.id] = translated[i] || r.description;
+            });
+            setTranslatedReqsMap(newMap);
+        }).catch(() => {});
+
+        return () => { isMounted = false; };
+    }, [requests, language]);
 
     // 2-Step Request Modal
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -210,10 +249,10 @@ export const CrisesRequestsDashboard: React.FC = () => {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-line">
                 <div>
                     <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
-                        Crisis Operations & Triage
+                        {t("crisesTitle")}
                     </h2>
                     <p className="text-sm text-muted mt-1">
-                        Real-time rescue request triage, AI duplicate flagging, and responder dispatching.
+                        {t("crisesSubtitle")}
                     </p>
                 </div>
 
@@ -229,7 +268,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                 }`}
                         >
                             <LifeBuoy className="h-3.5 w-3.5" />
-                            <span>Assistance Triage</span>
+                            <span>{t("subtabTriage")}</span>
                         </button>
                         <button
                             type="button"
@@ -240,14 +279,14 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                 }`}
                         >
                             <Flame className="h-3.5 w-3.5" />
-                            <span>Active Crises</span>
+                            <span>{t("subtabCrises")}</span>
                         </button>
                     </div>
 
                     <button
                         type="button"
                         onClick={fetchRequests}
-                        title="Refresh"
+                        title={t("refresh")}
                         className="h-9 px-2.5 bg-surface border border-line hover:bg-surface-subtle text-fg rounded-lg shadow-xs flex items-center justify-center transition"
                     >
                         <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -270,34 +309,34 @@ export const CrisesRequestsDashboard: React.FC = () => {
                     {/* KPI Cards */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                         <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-                            <span className="text-xs font-bold text-muted uppercase tracking-wider">Total Triage Requests</span>
+                            <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiTotalRequests")}</span>
                             <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                                 {requests.length}
                             </div>
-                            <p className="text-xs text-muted mt-1">Incoming field calls & citizen reports</p>
+                            <p className="text-xs text-muted mt-1">{t("kpiTotalRequestsDesc")}</p>
                         </div>
 
                         <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-                            <span className="text-xs font-bold text-muted uppercase tracking-wider">Immediate Urgency</span>
+                            <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiImmediateUrgency")}</span>
                             <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-2 font-mono">
                                 {immediateCount}
                             </div>
-                            <p className="text-xs text-muted mt-1">High-risk life-safety tickets</p>
+                            <p className="text-xs text-muted mt-1">{t("kpiImmediateUrgencyDesc")}</p>
                         </div>
 
                         <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-                            <span className="text-xs font-bold text-muted uppercase tracking-wider">AI Duplicate Warnings</span>
+                            <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiDuplicateWarnings")}</span>
                             <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                                 {duplicateFlagsCount}
                             </div>
-                            <p className="text-xs text-muted mt-1">Nearby incidents tagged by AI logic</p>
+                            <p className="text-xs text-muted mt-1">{t("kpiDuplicateWarningsDesc")}</p>
                         </div>
                     </div>
 
                     {/* Action Row & Filter */}
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                         <div className="flex items-center gap-2 overflow-x-auto">
-                            <span className="text-xs font-bold text-muted uppercase tracking-wider mr-1">Urgency:</span>
+                            <span className="text-xs font-bold text-muted uppercase tracking-wider mr-1">{t("urgencyLabel")}</span>
                             {(["ALL", "Immediate", "High", "Medium"] as const).map((urg) => (
                                 <button
                                     key={urg}
@@ -308,7 +347,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                             : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
                                         }`}
                                 >
-                                    {urg}
+                                    {urg === "ALL" ? t("all") : t("urgency" + urg, urg)}
                                 </button>
                             ))}
                         </div>
@@ -322,20 +361,24 @@ export const CrisesRequestsDashboard: React.FC = () => {
                             className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
                         >
                             <Plus className="h-4 w-4" />
-                            <span>Log assistance request</span>
+                            <span>{t("logAssistanceRequest")}</span>
                         </button>
                     </div>
 
                     {/* Request Cards Feed */}
                     {filteredRequests.length === 0 ? (
                         <div className="p-12 text-center bg-surface border border-line rounded-xl text-muted text-sm shadow-card">
-                            No assistance requests match the selected filter.
+                            {t("noMatchingRequests")}
                         </div>
                     ) : (
                         <div className="space-y-4">
                             {filteredRequests.map((req) => {
                                 const isImmediate = req.urgency === "Immediate";
                                 const isHigh = req.urgency === "High";
+                                const offlineDesc = language !== "en" ? OFFLINE_REQUEST_TRANSLATIONS[language]?.[req.id] : null;
+                                const aiDesc = translatedReqsMap[req.id];
+                                const displayDesc = (aiDesc && aiDesc !== req.description ? aiDesc : null) || offlineDesc || req.description;
+                                const isAiTranslated = language !== "en" && Boolean(displayDesc && displayDesc !== req.description);
 
                                 return (
                                     <div
@@ -358,26 +401,26 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                                                     : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-line"
                                                             }`}
                                                     >
-                                                        {req.urgency.toUpperCase()}
+                                                        {t("urgency" + req.urgency, req.urgency.toUpperCase())}
                                                     </span>
                                                     <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-surface-subtle border border-line text-fg">
-                                                        {req.category}
+                                                        {t("cat" + req.category, req.category)}
                                                     </span>
                                                     <span className="text-xs font-mono font-bold text-accent">
-                                                        Score: {req.priority}
+                                                        {t("scoreLabel")}: {req.priority}
                                                     </span>
                                                 </div>
 
                                                 {req.isPossibleDuplicate && (
                                                     <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 flex items-center gap-1">
                                                         <Layers className="h-3 w-3" />
-                                                        <span>AI Duplicate of {req.duplicateOfId}</span>
+                                                        <span>{t("aiDuplicateOf")} {req.duplicateOfId}</span>
                                                     </span>
                                                 )}
                                             </div>
 
                                             <p className="text-base text-fg font-medium mt-2 leading-relaxed">
-                                                {req.description}
+                                                {displayDesc}
                                             </p>
 
                                             <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-muted">
@@ -387,8 +430,13 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                                 </div>
                                                 <div className="flex items-center gap-1">
                                                     <Clock className="h-3.5 w-3.5" />
-                                                    <span>Status: <strong className="text-fg">{req.status}</strong></span>
+                                                    <span>{t("statusLabel")}: <strong className="text-fg">{t("status" + req.status, req.status)}</strong></span>
                                                 </div>
+                                                {isAiTranslated && (
+                                                    <span className="text-[11px] font-semibold text-accent font-mono">
+                                                        ✨ Gemini 3.5 Flash ({language.toUpperCase()})
+                                                    </span>
+                                                )}
                                             </div>
                                         </div>
 
@@ -396,7 +444,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                         <div className="mt-4 pt-3.5 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs">
                                             <div className="flex items-center gap-1.5 text-muted">
                                                 <Cpu className="h-3.5 w-3.5" />
-                                                <span>AI Triage Active</span>
+                                                <span>{t("aiTriageActive")}</span>
                                             </div>
 
                                             {canTriage ? (
@@ -407,7 +455,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                                             onClick={() => handleUpdateStatus(req.id, "Dispatched")}
                                                             className="h-8 px-3 bg-surface border border-line hover:bg-surface-subtle text-fg font-semibold rounded-lg shadow-xs transition cursor-pointer"
                                                         >
-                                                            Dispatch Responders
+                                                            {t("dispatchResponders")}
                                                         </button>
                                                     )}
                                                     {req.status !== "Resolved" && (
@@ -416,12 +464,12 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                                             onClick={() => handleUpdateStatus(req.id, "Resolved")}
                                                             className="h-8 px-3 bg-accent hover:bg-accent-hover text-on-accent font-semibold rounded-lg shadow-xs transition cursor-pointer"
                                                         >
-                                                            Mark Resolved
+                                                            {t("markResolved")}
                                                         </button>
                                                     )}
                                                 </div>
                                             ) : (
-                                                <span className="text-muted text-xs font-mono">Status: {req.status}</span>
+                                                <span className="text-muted text-xs font-mono">{t("statusLabel")}: {t("status" + req.status, req.status)}</span>
                                             )}
                                         </div>
                                     </div>
@@ -462,21 +510,21 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                         </div>
                                         <div className="flex items-center gap-1.5 font-mono">
                                             <Clock className="h-3.5 w-3.5" />
-                                            <span>Started: {new Date(crisis.startedAt).toLocaleDateString()}</span>
+                                            <span>{t("started")} {new Date(crisis.startedAt).toLocaleDateString()}</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="mt-5 pt-3.5 border-t border-line flex items-center justify-between text-xs">
                                     <span className="font-semibold text-fg">
-                                        {crisis.activeRequestsCount} active tickets
+                                        {crisis.activeRequestsCount} {t("activeTickets")}
                                     </span>
                                     <button
                                         type="button"
                                         onClick={() => setSubTab("triage")}
                                         className="text-accent font-bold hover:underline flex items-center gap-1"
                                     >
-                                        <span>View tickets</span>
+                                        <span>{t("viewTickets")}</span>
                                         <ChevronRight className="h-3.5 w-3.5" />
                                     </button>
                                 </div>
@@ -497,16 +545,16 @@ export const CrisesRequestsDashboard: React.FC = () => {
                         <div className="flex justify-between items-center pb-4 border-b border-line">
                             <div>
                                 <span className="text-xs font-bold text-muted font-mono uppercase tracking-wider">
-                                    Step {step} of 2 · {step === 1 ? "Incident Details" : "Review & Prioritize"}
+                                    {step === 1 ? `Step 1 of 2 · ${t("stepIncidentDetails")}` : `Step 2 of 2 · ${t("stepReviewPrioritize")}`}
                                 </span>
                                 <h3 className="text-xl font-extrabold text-fg mt-0.5">
-                                    {step === 1 ? "Log Field Assistance Request" : "Verify Request Data"}
+                                    {step === 1 ? t("step1Title") : t("step2Title")}
                                 </h3>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setIsModalOpen(false)}
-                                aria-label="Close"
+                                aria-label={t("close")}
                                 className="text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface-subtle transition"
                             >
                                 <X className="h-5 w-5" />
@@ -519,40 +567,40 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                     <div className="grid grid-cols-2 gap-3.5">
                                         <div>
                                             <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                                                Assistance Category *
+                                                {t("labelCategory")}
                                             </label>
                                             <select
                                                 value={newRequest.category}
                                                 onChange={(e) => setNewRequest({ ...newRequest, category: e.target.value })}
                                                 className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                                             >
-                                                <option value="Evacuation">Evacuation</option>
-                                                <option value="Medical">Medical Emergency</option>
-                                                <option value="FoodWater">Food & Water</option>
-                                                <option value="SearchRescue">Search & Rescue</option>
-                                                <option value="Shelter">Temporary Shelter</option>
+                                                <option value="Evacuation">{t("catEvacuation")}</option>
+                                                <option value="Medical">{t("catMedical")}</option>
+                                                <option value="FoodWater">{t("catFoodWater")}</option>
+                                                <option value="SearchRescue">{t("catSearchRescue")}</option>
+                                                <option value="Shelter">{t("catShelter")}</option>
                                             </select>
                                         </div>
 
                                         <div>
                                             <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                                                Urgency Level *
+                                                {t("labelUrgency")}
                                             </label>
                                             <select
                                                 value={newRequest.urgency}
                                                 onChange={(e) => setNewRequest({ ...newRequest, urgency: e.target.value })}
                                                 className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                                             >
-                                                <option value="Immediate">Immediate (Life Safety Risk)</option>
-                                                <option value="High">High Urgency</option>
-                                                <option value="Medium">Medium (Within 24 Hours)</option>
+                                                <option value="Immediate">{t("urgencyImmediate")}</option>
+                                                <option value="High">{t("urgencyHigh")}</option>
+                                                <option value="Medium">{t("urgencyMedium")}</option>
                                             </select>
                                         </div>
                                     </div>
 
                                     <div>
                                         <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                                            Target Crisis Event *
+                                            {t("labelTargetCrisis")}
                                         </label>
                                         <select
                                             value={newRequest.crisisEventId}
@@ -569,12 +617,12 @@ export const CrisesRequestsDashboard: React.FC = () => {
 
                                     <div>
                                         <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                                            Field Situation Description *
+                                            {t("labelDescription")}
                                         </label>
                                         <textarea
                                             rows={3}
                                             required
-                                            placeholder="Describe what assistance is required, headcounts, flood water levels..."
+                                            placeholder={t("descPlaceholder")}
                                             value={newRequest.description}
                                             onChange={(e) => setNewRequest({ ...newRequest, description: e.target.value })}
                                             className="w-full bg-surface border border-line-strong rounded-lg p-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
@@ -584,7 +632,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                     <div className="grid grid-cols-2 gap-3.5">
                                         <div>
                                             <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                                                Latitude
+                                                {t("labelLatitude")}
                                             </label>
                                             <input
                                                 type="number"
@@ -598,7 +646,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                         </div>
                                         <div>
                                             <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                                                Longitude
+                                                {t("labelLongitude")}
                                             </label>
                                             <input
                                                 type="number"
@@ -618,20 +666,20 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                     <div className="p-4 bg-surface-subtle border border-line rounded-xl space-y-2 text-sm">
                                         <div className="flex items-center gap-2">
                                             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400">
-                                                {newRequest.urgency}
+                                                {t("urgency" + newRequest.urgency, newRequest.urgency)}
                                             </span>
                                             <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-surface border border-line text-fg">
-                                                {newRequest.category}
+                                                {t("cat" + newRequest.category, newRequest.category)}
                                             </span>
                                         </div>
                                         <p className="text-sm text-fg leading-relaxed mt-1">{newRequest.description}</p>
                                         <p className="text-xs text-muted font-mono pt-1">
-                                            Coordinates: {newRequest.latitude}, {newRequest.longitude}
+                                            {t("labelLatitude")}: {newRequest.latitude}, {t("labelLongitude")}: {newRequest.longitude}
                                         </p>
                                     </div>
                                     <div className="p-3 bg-accent/10 border border-accent/20 rounded-lg text-xs font-medium text-accent flex items-center gap-2">
                                         <CheckCircle className="h-4 w-4 shrink-0" />
-                                        <span>This ticket will enter the live queue and trigger AI proximity checks.</span>
+                                        <span>{t("modalAiNote")}</span>
                                     </div>
                                 </div>
                             )}
@@ -643,7 +691,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                         onClick={() => setStep(1)}
                                         className="h-10 px-4 bg-surface border border-line hover:bg-surface-subtle text-fg font-semibold text-xs rounded-lg transition"
                                     >
-                                        Back to edit
+                                        {t("btnBackEdit")}
                                     </button>
                                 )}
                                 <button
@@ -651,13 +699,13 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                     onClick={() => setIsModalOpen(false)}
                                     className="h-10 px-4 bg-surface border border-line hover:bg-surface-subtle text-muted hover:text-fg font-semibold text-xs rounded-lg transition"
                                 >
-                                    Cancel
+                                    {t("cancel")}
                                 </button>
                                 <button
                                     type="submit"
                                     className="h-10 px-5 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs rounded-lg shadow-xs transition"
                                 >
-                                    {step === 1 ? "Continue to review" : "Submit assistance request"}
+                                    {step === 1 ? t("btnContinueReview") : t("btnSubmitRequest")}
                                 </button>
                             </div>
                         </form>

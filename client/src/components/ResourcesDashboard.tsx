@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import {
   Package,
   Plus,
@@ -26,6 +27,7 @@ type StockMode = "stock-in" | "dispatch";
 
 export function ResourcesDashboard() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const canManageResources =
     user?.role === "SuperAdmin" ||
     user?.role === "CrisisManager" ||
@@ -238,10 +240,10 @@ export function ResourcesDashboard() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-line pb-5">
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
-            Emergency Inventory & Resources
+            {t("inventoryTitle")}
           </h2>
           <p className="text-sm text-muted mt-1">
-            Real-time emergency aid stockpiles, warehouse inventory levels, and logistics dispatching.
+            {t("inventorySubtitle")}
           </p>
         </div>
 
@@ -253,7 +255,7 @@ export function ResourcesDashboard() {
             className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle hover:border-line-strong text-fg text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
+            <span>{t("refresh")}</span>
           </button>
           {canManageResources && (
             <button
@@ -262,7 +264,7 @@ export function ResourcesDashboard() {
               className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              <span>Add Resource</span>
+              <span>{t("addResource")}</span>
             </button>
           )}
         </div>
@@ -282,35 +284,35 @@ export function ResourcesDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
         <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
           <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-muted uppercase tracking-wider">Active Resources</span>
+            <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiActiveResources")}</span>
             <Package className="text-accent" size={20} />
           </div>
           <p className="text-3xl font-extrabold text-fg mt-2 font-mono">
             {totalResources}
           </p>
-          <p className="text-xs text-muted mt-1">Cataloged emergency resource types</p>
+          <p className="text-xs text-muted mt-1">{t("kpiActiveResourcesDesc")}</p>
         </div>
 
         <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
           <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-muted uppercase tracking-wider">Available Stock Units</span>
+            <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiAvailableUnits")}</span>
             <Boxes className="text-emerald-600 dark:text-emerald-400" size={20} />
           </div>
           <p className="text-3xl font-extrabold text-fg mt-2 font-mono">
             {totalAvailable.toLocaleString()}
           </p>
-          <p className="text-xs text-muted mt-1">Total physical items ready for dispatch</p>
+          <p className="text-xs text-muted mt-1">{t("kpiAvailableUnitsDesc")}</p>
         </div>
 
         <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
           <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-muted uppercase tracking-wider">Low Stock Alerts</span>
+            <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiLowStockAlerts")}</span>
             <AlertTriangle className={lowStockCount > 0 ? "text-amber-500" : "text-muted"} size={20} />
           </div>
           <p className="text-3xl font-extrabold text-fg mt-2 font-mono">
             {lowStockCount}
           </p>
-          <p className="text-xs text-muted mt-1">Items at or below minimum threshold</p>
+          <p className="text-xs text-muted mt-1">{t("kpiLowStockAlertsDesc")}</p>
         </div>
       </div>
 
@@ -320,7 +322,7 @@ export function ResourcesDashboard() {
           <AlertTriangle className="text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" size={20} />
           <div>
             <h3 className="font-semibold text-sm">
-              Low Stock Warning
+              {t("lowStockWarning")}
             </h3>
             <p className="text-xs text-amber-700/80 dark:text-amber-300/80 mt-0.5">
               {lowStockCount} active resource(s) have reached or fallen below
@@ -334,9 +336,9 @@ export function ResourcesDashboard() {
       <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-card">
         <div className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line">
           <div>
-            <h3 className="text-lg font-bold text-fg">Resource Inventory</h3>
+            <h3 className="text-lg font-bold text-fg">{t("inventoryTableTitle")}</h3>
             <p className="text-xs text-muted mt-0.5">
-              Current stockpile quantities and threshold status
+              {t("inventoryTableSubtitle")}
             </p>
           </div>
 
@@ -345,7 +347,7 @@ export function ResourcesDashboard() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search resources..."
+              placeholder={t("search")}
               className="bg-transparent outline-none text-sm text-fg placeholder:text-muted w-full"
             />
           </div>
@@ -354,12 +356,12 @@ export function ResourcesDashboard() {
         {loading ? (
           <div className="p-12 text-center text-muted">
             <RefreshCw className="animate-spin mx-auto mb-3 text-accent" size={24} />
-            <p className="text-sm font-medium">Loading inventory...</p>
+            <p className="text-sm font-medium">{t("loading")}</p>
           </div>
         ) : filteredResources.length === 0 ? (
           <div className="p-12 text-center text-muted">
             <Package size={36} className="mx-auto mb-3 text-muted/50" />
-            <p className="text-sm font-medium text-fg">No resources found</p>
+            <p className="text-sm font-medium text-fg">{t("noData")}</p>
             <p className="text-xs text-muted mt-1">Try adjusting your search criteria or register a new resource.</p>
           </div>
         ) : (
@@ -367,13 +369,13 @@ export function ResourcesDashboard() {
             <table className="w-full text-sm text-left">
               <thead className="bg-surface-subtle border-b border-line text-muted uppercase text-xs font-mono font-semibold">
                 <tr>
-                  <th className="px-5 py-3.5">Resource</th>
-                  <th className="px-5 py-3.5">Category</th>
+                  <th className="px-5 py-3.5">{t("colResourceName")}</th>
+                  <th className="px-5 py-3.5">{t("colCategory")}</th>
                   <th className="px-5 py-3.5">Total</th>
-                  <th className="px-5 py-3.5">Available</th>
-                  <th className="px-5 py-3.5">Minimum</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
+                  <th className="px-5 py-3.5">{t("colAvailableStock")}</th>
+                  <th className="px-5 py-3.5">{t("colMinThreshold")}</th>
+                  <th className="px-5 py-3.5">{t("status")}</th>
+                  <th className="px-5 py-3.5 text-right">{t("actions")}</th>
                 </tr>
               </thead>
 
@@ -388,7 +390,7 @@ export function ResourcesDashboard() {
                     </td>
                     <td className="px-5 py-4 text-muted">
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-subtle border border-line text-fg">
-                        {resource.category}
+                        {t("cat" + resource.category, resource.category)}
                       </span>
                     </td>
                     <td className="px-5 py-4 font-mono text-muted">
@@ -403,15 +405,15 @@ export function ResourcesDashboard() {
                     <td className="px-5 py-4">
                       {!resource.isActive ? (
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-subtle border border-line text-muted">
-                          Inactive
+                          {t("statusInactive")}
                         </span>
                       ) : resource.isLowStock ? (
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400">
-                          Low Stock
+                          {t("statusLowStock")}
                         </span>
                       ) : (
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400">
-                          Available
+                          {t("statusAvailable")}
                         </span>
                       )}
                     </td>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import { apiClient } from "../api/apiClient";
 import type {
   Campaign,
@@ -25,6 +26,7 @@ import { UndoToast } from "./UndoToast";
 
 export function VolunteersDonorsDashboard() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const canManageFinancials = user?.role === "SuperAdmin" || user?.role === "CrisisManager";
   const canManageVolunteers =
     user?.role === "SuperAdmin" ||
@@ -108,7 +110,7 @@ export function VolunteersDonorsDashboard() {
         setVolunteers(vRes.data);
       }
     } catch {
-      setError("Could not load latest records. The server may be unreachable.");
+      setError(t("errServerUnreachable"));
     } finally {
       setLoading(false);
     }
@@ -237,10 +239,10 @@ export function VolunteersDonorsDashboard() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-line">
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
-            Volunteers & Donor Campaigns
+            {t("volunteersTitle")}
           </h2>
           <p className="text-sm text-muted mt-1">
-            Disaster relief appeals, contribution ledgers, and emergency volunteer coordination.
+            {t("volunteersSubtitle")}
           </p>
         </div>
 
@@ -257,7 +259,7 @@ export function VolunteersDonorsDashboard() {
               }`}
             >
               <HeartHandshake className="h-3.5 w-3.5" />
-              <span>Donations & Campaigns</span>
+              <span>{t("subtabDonations")}</span>
             </button>
             <button
               type="button"
@@ -269,14 +271,14 @@ export function VolunteersDonorsDashboard() {
               }`}
             >
               <Users className="h-3.5 w-3.5" />
-              <span>Volunteer Roster</span>
+              <span>{t("subtabVolunteers")}</span>
             </button>
           </div>
 
           <button
             type="button"
             onClick={fetchData}
-            title="Refresh"
+            title={t("refresh")}
             className="h-9 px-2.5 bg-surface border border-line hover:bg-surface-subtle text-fg rounded-lg shadow-xs flex items-center justify-center transition"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -299,33 +301,33 @@ export function VolunteersDonorsDashboard() {
           {/* KPI Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-              <span className="text-xs font-bold text-muted uppercase tracking-wider">Active Campaigns</span>
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiActiveAppeals")}</span>
               <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                 {campaigns.length}
               </div>
-              <p className="text-xs text-muted mt-1">Ongoing humanitarian appeals</p>
+              <p className="text-xs text-muted mt-1">{t("ongoingHumanitarianAppeals")}</p>
             </div>
 
             <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-              <span className="text-xs font-bold text-muted uppercase tracking-wider">Total Funds Raised</span>
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiCapitalRaised")}</span>
               <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                 LKR {totalDonationAmount.toLocaleString()}
               </div>
-              <p className="text-xs text-muted mt-1">Direct public & partner aid</p>
+              <p className="text-xs text-muted mt-1">{t("directPublicAid")}</p>
             </div>
 
             <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-              <span className="text-xs font-bold text-muted uppercase tracking-wider">AML Compliance Flags</span>
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiAmlFlagged")}</span>
               <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                 {flaggedCount}
               </div>
-              <p className="text-xs text-muted mt-1">High-value contributions (≥ LKR 100,000)</p>
+              <p className="text-xs text-muted mt-1">{t("highValueContribs")}</p>
             </div>
           </div>
 
           {/* Action Row */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-2">
-            <h3 className="text-lg font-bold text-fg">Disaster Relief Appeals</h3>
+            <h3 className="text-lg font-bold text-fg">{t("activeReliefAppeals")}</h3>
             {canManageFinancials && (
               <div className="flex items-center gap-2.5">
                 <button
@@ -334,7 +336,7 @@ export function VolunteersDonorsDashboard() {
                   className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
-                  <span>Register donor</span>
+                  <span>{t("btnRegisterDonor")}</span>
                 </button>
                 <button
                   type="button"
@@ -342,7 +344,7 @@ export function VolunteersDonorsDashboard() {
                   className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
-                  <span>Launch campaign</span>
+                  <span>{t("btnLaunchCampaign")}</span>
                 </button>
                 <button
                   type="button"
@@ -353,7 +355,7 @@ export function VolunteersDonorsDashboard() {
                   className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <DollarSign className="h-4 w-4" />
-                  <span>Record donation</span>
+                  <span>{t("btnRecordDonation")}</span>
                 </button>
               </div>
             )}
@@ -362,22 +364,22 @@ export function VolunteersDonorsDashboard() {
           {/* Campaigns Table */}
           <div className="border border-line rounded-xl bg-surface overflow-hidden shadow-card">
             <div className="px-5 py-3 border-b border-line bg-surface-subtle/50 flex justify-between items-center">
-              <span className="font-semibold text-xs text-fg uppercase tracking-wider">Active Relief Appeals</span>
-              <span className="text-xs font-mono text-muted">{campaigns.length} total</span>
+              <span className="font-semibold text-xs text-fg uppercase tracking-wider">{t("activeReliefAppeals")}</span>
+              <span className="text-xs font-mono text-muted">{campaigns.length} {t("total")}</span>
             </div>
             {campaigns.length === 0 ? (
               <div className="p-8 text-center text-muted text-sm">
-                No active appeals registered yet. Use &quot;Launch campaign&quot; above.
+                {t("noAppealsYet")}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm font-ui">
                   <thead className="border-b border-line text-muted uppercase text-[11px] font-mono bg-surface-subtle/30">
                     <tr>
-                      <th className="py-3 px-5">Appeal Title</th>
-                      <th className="py-3 px-5">Target Funding</th>
-                      <th className="py-3 px-5">Start Date</th>
-                      <th className="py-3 px-5">Status</th>
+                      <th className="py-3 px-5">{t("appealTitle")}</th>
+                      <th className="py-3 px-5">{t("targetFunding")}</th>
+                      <th className="py-3 px-5">{t("startDate")}</th>
+                      <th className="py-3 px-5">{t("status")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -393,7 +395,7 @@ export function VolunteersDonorsDashboard() {
                         <td className="py-3 px-5">
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                             <Check className="h-3.5 w-3.5" />
-                            {c.status}
+                            {t("status" + c.status, c.status)}
                           </span>
                         </td>
                       </tr>
@@ -408,26 +410,26 @@ export function VolunteersDonorsDashboard() {
           <div className="border border-line rounded-xl bg-surface overflow-hidden shadow-card">
             <div className="px-5 py-3 border-b border-line bg-surface-subtle/50 flex justify-between items-center">
               <div>
-                <span className="font-semibold text-xs text-fg uppercase tracking-wider">Donation Forensic Ledger</span>
-                <p className="text-xs text-muted">Automated AML threshold check (≥ LKR 100,000)</p>
+                <span className="font-semibold text-xs text-fg uppercase tracking-wider">{t("donationForensicLedger")}</span>
+                <p className="text-xs text-muted">{t("amlThresholdCheck")}</p>
               </div>
-              <span className="text-xs font-mono text-muted">{donations.length} records</span>
+              <span className="text-xs font-mono text-muted">{donations.length} {t("records")}</span>
             </div>
             {donations.length === 0 ? (
               <div className="p-8 text-center text-muted text-sm">
-                No donations recorded yet.
+                {t("noDonationsYet")}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm font-ui">
                   <thead className="border-b border-line text-muted uppercase text-[11px] font-mono bg-surface-subtle/30">
                     <tr>
-                      <th className="py-3 px-5">Date</th>
-                      <th className="py-3 px-5">Type</th>
-                      <th className="py-3 px-5">Amount (LKR)</th>
-                      <th className="py-3 px-5">Memo</th>
-                      <th className="py-3 px-5">Compliance State</th>
-                      <th className="py-3 px-5">Action</th>
+                      <th className="py-3 px-5">{t("date")}</th>
+                      <th className="py-3 px-5">{t("type")}</th>
+                      <th className="py-3 px-5">{t("amount")}</th>
+                      <th className="py-3 px-5">{t("memo")}</th>
+                      <th className="py-3 px-5">{t("complianceState")}</th>
+                      <th className="py-3 px-5">{t("actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -445,12 +447,12 @@ export function VolunteersDonorsDashboard() {
                           {d.isFlagged ? (
                             <span className="inline-flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 px-2.5 py-0.5 rounded-full text-xs font-semibold">
                               <Flag className="h-3 w-3 shrink-0" />
-                              <span>AML Review (≥ 100k)</span>
+                              <span>{t("amlReviewBadge")}</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
                               <Check className="h-3.5 w-3.5" />
-                              <span>Verified</span>
+                              <span>{t("verifiedBadge")}</span>
                             </span>
                           )}
                         </td>
@@ -459,9 +461,9 @@ export function VolunteersDonorsDashboard() {
                             <button
                               type="button"
                               onClick={() => handleFlagDonation(d.id)}
-                              className="text-xs text-muted hover:text-accent font-semibold transition"
+                              className="text-xs text-muted hover:text-accent font-semibold transition cursor-pointer"
                             >
-                              Flag
+                              {t("flagBtn")}
                             </button>
                           )}
                         </td>
@@ -481,7 +483,7 @@ export function VolunteersDonorsDashboard() {
           {/* KPI Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-              <span className="text-xs font-bold text-muted uppercase tracking-wider">Total Volunteers</span>
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiTotalVolunteers")}</span>
               <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                 {volunteers.length}
               </div>
@@ -489,7 +491,7 @@ export function VolunteersDonorsDashboard() {
             </div>
 
             <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-              <span className="text-xs font-bold text-muted uppercase tracking-wider">Verified Credentials</span>
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiVerifiedResponders")}</span>
               <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                 {verifiedVolunteersCount}
               </div>

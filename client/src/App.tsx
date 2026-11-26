@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { apiClient } from "./api/apiClient";
 import { AuthProvider } from "./context/AuthContext";
+import { LanguageProvider, useLanguage } from "./context/LanguageContext";
 import { Navbar } from "./components/Navbar";
 import { StatusStrip } from "./components/StatusStrip";
 import { AuthModal } from "./components/AuthModal";
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 
 export function MainApp() {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<string>("organisations");
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [aiMode, setAiMode] = useState<"Gemini" | "Standard">("Standard");
@@ -64,7 +66,7 @@ export function MainApp() {
             }`}
           >
             <Building2 className="h-4 w-4" />
-            <span>Organisations</span>
+            <span>{t("tabOrganisations")}</span>
           </button>
 
           <button
@@ -77,7 +79,7 @@ export function MainApp() {
             }`}
           >
             <AlertTriangle className="h-4 w-4" />
-            <span>Crises & Requests</span>
+            <span>{t("tabCrises")}</span>
           </button>
 
           <button
@@ -90,7 +92,7 @@ export function MainApp() {
             }`}
           >
             <Home className="h-4 w-4" />
-            <span>Shelters</span>
+            <span>{t("tabShelters")}</span>
           </button>
 
           <button
@@ -103,7 +105,7 @@ export function MainApp() {
             }`}
           >
             <Package className="h-4 w-4" />
-            <span>Emergency Inventory</span>
+            <span>{t("tabResources")}</span>
           </button>
 
           <button
@@ -116,7 +118,7 @@ export function MainApp() {
             }`}
           >
             <Users className="h-4 w-4" />
-            <span>Citizen Portal</span>
+            <span>{t("tabCitizens")}</span>
           </button>
 
           <button
@@ -129,7 +131,7 @@ export function MainApp() {
             }`}
           >
             <HeartHandshake className="h-4 w-4" />
-            <span>Volunteers & Donors</span>
+            <span>{t("tabVolunteers")}</span>
           </button>
 
         </div>
@@ -154,8 +156,10 @@ export function MainApp() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <MainApp />
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <MainApp />
+      </AuthProvider>
+    </LanguageProvider>
   );
 }

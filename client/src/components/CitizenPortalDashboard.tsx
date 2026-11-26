@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { apiClient } from "../api/apiClient";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
+import { translationService } from "../api/translationService";
 import type {
   PublicAlert,
   CreatePublicAlertRequest,
@@ -65,6 +67,46 @@ const INITIAL_MOCK_ALERTS: PublicAlert[] = [
   },
 ];
 
+const OFFLINE_ALERT_TRANSLATIONS: Record<
+  "si" | "ta",
+  Record<string, { title: string; message: string }>
+> = {
+  si: {
+    "alert-001": {
+      title: "ක්ෂණික ඉවත් කිරීමේ නියෝගය: පහළ කැළණි ගංගා ද්‍රෝණිය",
+      message:
+        "නාගලගම්වීදිය ජල මට්ටම මහා ගංවතුර සීමාව (අඩි 7.2) ඉක්මවා ඇත. කොලොන්නාව සහ වැල්ලම්පිටිය ප්‍රදේශවාසීන් වහාම නම් කළ උස්බිම් ආරක්ෂිත ස්ථාන කරා ඉවත් විය යුතුය.",
+    },
+    "alert-002": {
+      title: "පානීය ජල ආරක්ෂණ උපදේශනය — ගාල්ල දිස්ත්‍රික්කය",
+      message:
+        "හදිසි ගංවතුර නිසා ප්‍රාදේශීය නළ ජල මාර්ග අපවිත්‍ර වී ඇත. භාවිතයට පෙර සියලුම පානීය ජලය විනාඩි 3ක් හොඳින් උණු කරන්න. ප්‍රධාන බස් නැවතුම්පොළවල් වෙත ජල බවුසර් යොමු කර ඇත.",
+    },
+    "alert-003": {
+      title: "වියළි ආහාර සලාක බෙදාහැරීමේ මධ්‍යස්ථානය විවෘතයි",
+      message:
+        "ආපදා කළමනාකරණ මධ්‍යස්ථානය සහ රතු කුරුස සමාජය විසින් විහාරමහාදේවි උද්‍යානයේදී සහන බෙදාහැරීමේ ස්ථානයක් ආරම්භ කර ඇත. ළදරුවන්, ගර්භනී මව්වරුන් සහ වැඩිහිටියන් සහිත පවුල් සඳහා ප්‍රමුඛතාවය හිමිවේ.",
+    },
+  },
+  ta: {
+    "alert-001": {
+      title: "உடனடி வெளியேற்றம்: கீழ் களனி நதிப் படுகை",
+      message:
+        "நாகலகம் வீதியில் நீர்மட்டம் பெருவெள்ள வரம்பை (7.2 அடி) தாண்டியுள்ளது. கொலன்னாவ மற்றும் வெள்ளம்பிட்டிய மக்கள் உடனடியாக பாதுகாப்பான தங்குமிடங்களுக்கு வெளியேற வேண்டும்.",
+    },
+    "alert-002": {
+      title: "குடிநீர் பாதுகாப்பு ஆலோசனை — காலி மாவட்டம்",
+      message:
+        "திடீர் வெள்ளம் காரணமாக உள்ளூர் குடிநீர் குழாய்கள் பாதிக்கப்பட்டுள்ளன. பருகுவதற்கு முன் அனைத்து நீரையும் 3 நிமிடங்கள் கொதிக்க வைக்கவும். மத்திய பேருந்து நிலையங்களுக்கு தண்ணீர் பவுசர்கள் அனுப்பப்பட்டுள்ளன.",
+    },
+    "alert-003": {
+      title: "உலர் உணவுப் பொருட்கள் விநியோக மையம் திறப்பு",
+      message:
+        "அனர்த்த முகாமைத்துவ மையம் மற்றும் செஞ்சிலுவை சங்கம் இணைந்து விஹாரமகாதேவி பூங்காவில் விநியோக மையத்தை திறந்துள்ளன. பச்சிளங்குழந்தைகள் மற்றும் முதியவர்கள் உள்ள குடும்பங்களுக்கு முன்னுரிமை வழங்கப்படும்.",
+    },
+  },
+};
+
 const INITIAL_MOCK_PROFILE: CitizenProfile = {
   id: "profile-demo-001",
   userId: "00000000-0000-0000-0000-000000000003",
@@ -80,6 +122,7 @@ const INITIAL_MOCK_PROFILE: CitizenProfile = {
 
 export const CitizenPortalDashboard: React.FC = () => {
   const { user } = useAuth();
+  const { language, t } = useLanguage();
   const [subTab, setSubTab] = useState<"alerts" | "profile" | "feedback">("alerts");
 
   // Alerts State
@@ -87,6 +130,8 @@ export const CitizenPortalDashboard: React.FC = () => {
   const [selectedSeverity, setSelectedSeverity] = useState<string>("ALL");
   const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
   const [alertStep, setAlertStep] = useState<1 | 2>(1);
+  const [translatedAlertsMap, setTranslatedAlertsMap] = useState<Record<string, { title: string; message: string }>>({});
+  const [isTranslating, setIsTranslating] = useState<boolean>(false);
   const [newAlert, setNewAlert] = useState<CreatePublicAlertRequest>({
     crisisEventId: "00000000-0000-0000-0000-000000000001",
     title: "",
@@ -171,6 +216,62 @@ export const CitizenPortalDashboard: React.FC = () => {
   useEffect(() => {
     fetchAlertsAndProfile();
   }, [user]);
+
+  // Dynamically translate all alerts via Gemini 3.5 Flash when switching to Sinhala or Tamil
+  useEffect(() => {
+    if (language === "en") {
+      setTranslatedAlertsMap({});
+      return;
+    }
+
+    let isMounted = true;
+    const fetchTranslations = async () => {
+      setIsTranslating(true);
+      const titles = alerts.map((a) => a.title);
+      const messages = alerts.map((a) => a.message);
+      const allTexts = [...titles, ...messages];
+
+      try {
+        const translated = await translationService.translateBatch(allTexts, language);
+        if (!isMounted) return;
+
+        const newMap: Record<string, { title: string; message: string }> = {};
+        alerts.forEach((alert, i) => {
+          newMap[alert.id] = {
+            title: translated[i] || alert.title,
+            message: translated[i + titles.length] || alert.message,
+          };
+        });
+        setTranslatedAlertsMap(newMap);
+      } catch {
+        // Fallback handled by service
+      } finally {
+        if (isMounted) setIsTranslating(false);
+      }
+    };
+
+    fetchTranslations();
+    return () => {
+      isMounted = false;
+    };
+  }, [alerts, language]);
+
+  const handleAutoTranslateDraft = async (targetLang: "si" | "ta") => {
+    if (!newAlert.title && !newAlert.message) return;
+    setIsTranslating(true);
+    try {
+      const texts = [newAlert.title, newAlert.message];
+      const translated = await translationService.translateBatch(texts, targetLang);
+      setNewAlert({
+        ...newAlert,
+        title: translated[0] || newAlert.title,
+        message: translated[1] || newAlert.message,
+        language: targetLang,
+      });
+    } finally {
+      setIsTranslating(false);
+    }
+  };
 
   // Handle Create Public Alert (Step 1 -> 2 -> API)
   const handleCreateAlert = async (e: React.FormEvent) => {
@@ -279,10 +380,10 @@ export const CitizenPortalDashboard: React.FC = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-line">
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
-            Citizen Emergency Portal
+            {t("citizenTitle")}
           </h2>
           <p className="text-sm text-muted mt-1">
-            Real-time disaster broadcasts, vulnerable household profiles, and responder feedback.
+            {t("citizenSubtitle")}
           </p>
         </div>
 
@@ -299,7 +400,7 @@ export const CitizenPortalDashboard: React.FC = () => {
               }`}
             >
               <Bell className="h-3.5 w-3.5" />
-              <span>Public Alerts</span>
+              <span>{t("subtabAlerts")}</span>
             </button>
             <button
               type="button"
@@ -311,7 +412,7 @@ export const CitizenPortalDashboard: React.FC = () => {
               }`}
             >
               <User className="h-3.5 w-3.5" />
-              <span>My Household</span>
+              <span>{t("subtabHousehold")}</span>
             </button>
             <button
               type="button"
@@ -323,14 +424,14 @@ export const CitizenPortalDashboard: React.FC = () => {
               }`}
             >
               <MessageSquare className="h-3.5 w-3.5" />
-              <span>Check-in Feedback</span>
+              <span>{t("subtabFeedback")}</span>
             </button>
           </div>
 
           <button
             type="button"
             onClick={fetchAlertsAndProfile}
-            title="Refresh"
+            title={t("refresh")}
             className="h-9 px-2.5 bg-surface border border-line hover:bg-surface-subtle text-fg rounded-lg shadow-xs flex items-center justify-center transition"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -342,7 +443,7 @@ export const CitizenPortalDashboard: React.FC = () => {
         <div className="p-4 bg-surface border border-line rounded-xl text-fg text-sm shadow-card flex items-center justify-between">
           <span>{error}</span>
           <button type="button" onClick={fetchAlertsAndProfile} className="text-xs underline font-bold text-accent">
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       )}
@@ -354,7 +455,7 @@ export const CitizenPortalDashboard: React.FC = () => {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div className="flex items-center gap-2 overflow-x-auto">
               <span className="text-xs font-bold text-muted uppercase tracking-wider mr-1">
-                Severity:
+                {t("severityLabel")}
               </span>
               {(["ALL", "Critical", "Warning", "Advisory"] as const).map((sev) => (
                 <button
@@ -367,7 +468,7 @@ export const CitizenPortalDashboard: React.FC = () => {
                       : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
                   }`}
                 >
-                  {sev}
+                  {sev === "ALL" ? t("all") : t("sev" + sev, sev)}
                 </button>
               ))}
             </div>
@@ -382,7 +483,7 @@ export const CitizenPortalDashboard: React.FC = () => {
                 className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
               >
                 <Plus className="h-4 w-4" />
-                <span>Broadcast alert</span>
+                <span>{t("broadcastAlert")}</span>
               </button>
             )}
           </div>
@@ -390,13 +491,19 @@ export const CitizenPortalDashboard: React.FC = () => {
           {/* Alerts Feed */}
           {filteredAlerts.length === 0 ? (
             <div className="p-12 text-center bg-surface border border-line rounded-xl text-muted text-sm shadow-card">
-              No active public hazard alerts for the selected filter.
+              {t("noAlertsMatch")}
             </div>
           ) : (
             <div className="space-y-4">
               {filteredAlerts.map((alert) => {
                 const isCrit = alert.severity.toLowerCase() === "critical";
                 const isWarn = alert.severity.toLowerCase() === "warning";
+                const offlineTr = language !== "en" ? OFFLINE_ALERT_TRANSLATIONS[language]?.[alert.id] : null;
+                const aiTitle = translatedAlertsMap[alert.id]?.title;
+                const aiMessage = translatedAlertsMap[alert.id]?.message;
+                const displayTitle = (aiTitle && aiTitle !== alert.title ? aiTitle : null) || offlineTr?.title || alert.title;
+                const displayMessage = (aiMessage && aiMessage !== alert.message ? aiMessage : null) || offlineTr?.message || alert.message;
+                const isAiTranslated = language !== "en" && (Boolean(displayTitle && displayTitle !== alert.title));
 
                 return (
                   <div
@@ -421,7 +528,7 @@ export const CitizenPortalDashboard: React.FC = () => {
                                 : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-line"
                             }`}
                           >
-                            {alert.severity.toUpperCase()}
+                            {t("sev" + alert.severity, alert.severity.toUpperCase())}
                           </span>
                           <span className="text-[11px] font-mono text-muted flex items-center gap-1">
                             <Clock className="h-3 w-3" />
@@ -432,23 +539,27 @@ export const CitizenPortalDashboard: React.FC = () => {
                           </span>
                         </div>
 
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-surface-subtle border border-line text-muted flex items-center gap-1">
+                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border flex items-center gap-1 ${
+                          isAiTranslated
+                            ? "bg-accent/10 border-accent/30 text-accent font-bold"
+                            : "bg-surface-subtle border-line text-muted"
+                        }`}>
                           <Globe className="h-3 w-3" />
-                          <span>{alert.language.toUpperCase()}</span>
+                          <span>{isAiTranslated ? `Gemini 3.5 Flash · ${language.toUpperCase()}` : alert.language.toUpperCase()}</span>
                         </span>
                       </div>
 
                       <h3 className="text-lg font-bold text-fg leading-tight">
-                        {alert.title}
+                        {displayTitle}
                       </h3>
                       <p className="text-sm text-fg/90 mt-2 leading-relaxed">
-                        {alert.message}
+                        {displayMessage}
                       </p>
                     </div>
 
                     <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs text-muted">
-                      <span>Expires: {alert.expiresAt ? new Date(alert.expiresAt).toLocaleDateString() : "Until further notice"}</span>
-                      <span className="font-mono text-[11px]">DMC Emergency Operations</span>
+                      <span>{t("expiresLabel")} {alert.expiresAt ? new Date(alert.expiresAt).toLocaleDateString() : t("untilFurtherNotice")}</span>
+                      <span className="font-mono text-[11px]">{t("dmcOperations")}</span>
                     </div>
                   </div>
                 );
@@ -753,6 +864,30 @@ export const CitizenPortalDashboard: React.FC = () => {
                       onChange={(e) => setNewAlert({ ...newAlert, message: e.target.value })}
                       className="w-full bg-surface border border-line-strong rounded-lg p-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                     />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-surface-subtle border border-line rounded-lg">
+                    <span className="text-xs font-semibold text-muted flex items-center gap-1">
+                      ✨ Auto-Translate with Gemini 3.5:
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isTranslating || !newAlert.title}
+                        onClick={() => handleAutoTranslateDraft("si")}
+                        className="px-2.5 py-1 text-xs font-semibold rounded bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20 transition cursor-pointer disabled:opacity-40"
+                      >
+                        {isTranslating ? "Translating..." : "සිංහල"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isTranslating || !newAlert.title}
+                        onClick={() => handleAutoTranslateDraft("ta")}
+                        className="px-2.5 py-1 text-xs font-semibold rounded bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20 transition cursor-pointer disabled:opacity-40"
+                      >
+                        {isTranslating ? "Translating..." : "தமிழ்"}
+                      </button>
+                    </div>
                   </div>
                 </>
               ) : (

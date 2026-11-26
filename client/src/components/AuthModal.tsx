@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import { X, Lock, Mail, ShieldAlert, Eye, EyeOff, User, Phone, HeartHandshake } from "lucide-react";
 
 interface AuthModalProps {
@@ -9,6 +10,7 @@ interface AuthModalProps {
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const { login, register, error } = useAuth();
+  const { t } = useLanguage();
   const [mode, setMode] = useState<"signin" | "register">("signin");
   
   // Form states
@@ -101,7 +103,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           </div>
           <div>
             <h2 id="auth-modal-title" className="text-xl font-extrabold text-fg">
-              {mode === "signin" ? "Sign In to CrisisSync" : "Create Citizen Account"}
+              {mode === "signin" ? t("authSignInTitle") : t("authRegisterTitle")}
             </h2>
             <p className="text-xs text-muted">
               {mode === "signin"
@@ -269,8 +271,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 ? "Authenticating..."
                 : "Creating account..."
               : mode === "signin"
-              ? "Sign in"
-              : "Create Account"}
+              ? t("authSubmitLogin")
+              : t("authSubmitRegister")}
           </button>
         </form>
 
@@ -278,24 +280,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         <div className="pt-3 border-t border-line text-center text-xs text-muted">
           {mode === "signin" ? (
             <p>
-              Don't have an account?{" "}
+              {t("authNoAccount")}{" "}
               <button
                 type="button"
                 onClick={() => switchMode("register")}
                 className="text-accent font-bold hover:underline cursor-pointer ml-1"
               >
-                Create an account
+                {t("authRegisterLink")}
               </button>
             </p>
           ) : (
             <p>
-              Already registered?{" "}
+              {t("authHaveAccount")}{" "}
               <button
                 type="button"
                 onClick={() => switchMode("signin")}
                 className="text-accent font-bold hover:underline cursor-pointer ml-1"
               >
-                Sign in to your account
+                {t("authLoginLink")}
               </button>
             </p>
           )}

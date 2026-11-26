@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import { ShieldAlert, LogOut, LogIn, Languages, Sun, Moon, User } from "lucide-react";
 
 interface NavbarProps {
@@ -8,7 +9,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
   const { user, isAuthenticated, logout } = useAuth();
-  const [lang, setLang] = useState<"en" | "si" | "ta">("en");
+  const { language, setLanguage, t } = useLanguage();
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
       return document.documentElement.getAttribute("data-theme") === "dark";
@@ -44,7 +45,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
               </span>
             </div>
             <p className="text-xs text-muted hidden sm:block">
-              Humanitarian Crisis Management Platform
+              {t("brandSubtitle")}
             </p>
           </div>
         </div>
@@ -56,9 +57,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
             <Languages className="h-3.5 w-3.5 text-muted mx-1.5" />
             <button
               type="button"
-              onClick={() => setLang("en")}
+              onClick={() => setLanguage("en")}
               className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-                lang === "en"
+                language === "en"
                   ? "bg-surface text-fg shadow-xs font-bold"
                   : "text-muted hover:text-fg"
               }`}
@@ -67,9 +68,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
             </button>
             <button
               type="button"
-              onClick={() => setLang("si")}
+              onClick={() => setLanguage("si")}
               className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-                lang === "si"
+                language === "si"
                   ? "bg-surface text-fg shadow-xs font-bold"
                   : "text-muted hover:text-fg"
               }`}
@@ -78,9 +79,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
             </button>
             <button
               type="button"
-              onClick={() => setLang("ta")}
+              onClick={() => setLanguage("ta")}
               className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-                lang === "ta"
+                language === "ta"
                   ? "bg-surface text-fg shadow-xs font-bold"
                   : "text-muted hover:text-fg"
               }`}
@@ -97,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
             className="h-9 px-2.5 bg-surface border border-line rounded-lg text-fg hover:bg-surface-subtle flex items-center gap-1.5 text-xs font-semibold shadow-xs transition cursor-pointer"
           >
             {isDark ? <Sun className="h-4 w-4 text-accent" /> : <Moon className="h-4 w-4 text-muted" />}
-            <span className="hidden md:inline">{isDark ? "Light" : "Dark"}</span>
+            <span className="hidden md:inline">{isDark ? t("lightMode") : t("darkMode")}</span>
           </button>
 
           {/* Auth Action & Active User Profile */}
@@ -117,7 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
                 className="h-9 px-3 bg-surface border border-line rounded-lg text-fg hover:bg-surface-subtle flex items-center gap-1.5 text-xs font-semibold shadow-xs transition cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5 text-muted" />
-                <span>Log out</span>
+                <span>{t("logOut")}</span>
               </button>
             </div>
           ) : (
@@ -127,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
               className="h-9 px-4 bg-accent hover:bg-accent-hover text-on-accent rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition cursor-pointer"
             >
               <LogIn className="h-3.5 w-3.5" />
-              <span>Sign in</span>
+              <span>{t("logIn")}</span>
             </button>
           )}
         </div>

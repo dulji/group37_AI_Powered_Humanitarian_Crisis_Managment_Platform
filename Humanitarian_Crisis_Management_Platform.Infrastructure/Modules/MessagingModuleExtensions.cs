@@ -27,7 +27,7 @@ public static class MessagingModuleExtensions
         services.AddSingleton(new GeminiOptions
         {
             ApiKey = configuration["Gemini:ApiKey"] ?? string.Empty,
-            Model = configuration["Gemini:Model"] ?? "gemini-2.5-flash"
+            Model = configuration["Gemini:Model"] ?? "gemini-3.5-flash"
         });
         services.AddScoped<RuleBasedScoringService>();
         services.AddHttpClient<GeminiScoringService>()
@@ -38,6 +38,16 @@ public static class MessagingModuleExtensions
                 options.Retry.MaxRetryAttempts = 2;
             });
         services.AddScoped<IRequestScoringService, ResilientScoringService>();
+
+        // AI Multilingual Translation Service
+        services.AddHttpClient<GeminiTranslationService>()
+            .AddStandardResilienceHandler(options =>
+            {
+                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(10);
+                options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(30);
+                options.Retry.MaxRetryAttempts = 2;
+            });
+        services.AddScoped<IGeminiTranslationService, GeminiTranslationService>();
 
         // Notifications: email at most once per event
         var smtpPort = int.TryParse(configuration["Smtp:Port"], out var parsedPort) ? parsedPort : 587;

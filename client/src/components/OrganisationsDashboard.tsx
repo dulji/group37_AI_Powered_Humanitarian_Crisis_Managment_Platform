@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { apiClient } from "../api/apiClient";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import {
   OrganisationType,
   OrganisationTypeLabels,
@@ -20,6 +21,7 @@ import {
 
 export const OrganisationsDashboard: React.FC = () => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [organisations, setOrganisations] = useState<Organisation[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -90,16 +92,33 @@ export const OrganisationsDashboard: React.FC = () => {
 
   const canCreateOrg = user?.role === "SuperAdmin";
 
+  const getOrgTypeLabel = (type: number): string => {
+    switch (type) {
+      case OrganisationType.Government:
+        return t("orgTypeGov");
+      case OrganisationType.NonGovernmental:
+        return t("orgTypeNgo");
+      case OrganisationType.UnitedNations:
+        return t("orgTypeUN");
+      case OrganisationType.PrivateSector:
+        return t("orgTypePrivate");
+      case OrganisationType.CommunityGroup:
+        return t("orgTypeCommunity");
+      default:
+        return t("orgPartner");
+    }
+  };
+
   return (
     <div className="space-y-6 font-ui">
       {/* Screen Title & Action */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-line">
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
-            Relief Organisations & Agencies
+            {t("orgTitle")}
           </h2>
           <p className="text-sm text-muted mt-1">
-            Accredited disaster management agencies, UN humanitarian partners, and NGOs.
+            {t("orgSubtitle")}
           </p>
         </div>
 
@@ -111,7 +130,7 @@ export const OrganisationsDashboard: React.FC = () => {
             className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle hover:border-line-strong text-fg text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
+            <span>{t("refresh")}</span>
           </button>
 
           {canCreateOrg && (
@@ -124,7 +143,7 @@ export const OrganisationsDashboard: React.FC = () => {
               className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
             >
               <Plus className="h-4 w-4" />
-              <span>Register agency</span>
+              <span>{t("btnRegisterAgency")}</span>
             </button>
           )}
         </div>
@@ -133,29 +152,29 @@ export const OrganisationsDashboard: React.FC = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
         <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-          <span className="text-xs font-bold text-muted uppercase tracking-wider">Total Agencies</span>
+          <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiTotalAgencies")}</span>
           <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
             {organisations.length}
           </div>
-          <p className="text-xs text-muted mt-1">Accredited partners in directory</p>
+          <p className="text-xs text-muted mt-1">{t("kpiTotalAgenciesDesc")}</p>
         </div>
 
         <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-          <span className="text-xs font-bold text-muted uppercase tracking-wider">Active Deployments</span>
+          <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiOperationalDeployments")}</span>
           <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
             {organisations.filter((o) => o.isActive).length}
           </div>
-          <p className="text-xs text-muted mt-1">Operating in response sectors</p>
+          <p className="text-xs text-muted mt-1">{t("kpiOperationalDeploymentsDesc")}</p>
         </div>
 
         <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-          <span className="text-xs font-bold text-muted uppercase tracking-wider">Your Access Level</span>
+          <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiAccessLevel")}</span>
           <div className="text-xl font-bold text-fg mt-2 flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-accent" />
-            <span>{canCreateOrg ? `${user?.role} (Full Access)` : "Directory View"}</span>
+            <span>{canCreateOrg ? `${user?.role} (${t("fullAccess")})` : t("directoryView")}</span>
           </div>
           <p className="text-xs text-muted mt-1">
-            {canCreateOrg ? "Can register & accredit partners" : "Read-only access"}
+            {canCreateOrg ? t("canRegisterAccredit") : t("readOnlyAccess")}
           </p>
         </div>
       </div>
@@ -163,7 +182,7 @@ export const OrganisationsDashboard: React.FC = () => {
       {/* Filter by Organisation Type */}
       <div className="pt-2">
         <span className="block text-xs font-bold text-muted mb-2 uppercase tracking-wider">
-          Filter by organisation type:
+          {t("agencyTypeLabel")}
         </span>
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           <button
@@ -175,9 +194,9 @@ export const OrganisationsDashboard: React.FC = () => {
                 : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
             }`}
           >
-            All ({organisations.length})
+            {t("all")} ({organisations.length})
           </button>
-          {Object.entries(OrganisationTypeLabels).map(([typeKey, label]) => {
+          {Object.entries(OrganisationTypeLabels).map(([typeKey]) => {
             const typeNum = Number(typeKey);
             const count = organisations.filter((o) => o.type === typeNum).length;
             return (
@@ -191,7 +210,7 @@ export const OrganisationsDashboard: React.FC = () => {
                     : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
                 }`}
               >
-                {label} ({count})
+                {getOrgTypeLabel(typeNum)} ({count})
               </button>
             );
           })}
@@ -207,7 +226,7 @@ export const OrganisationsDashboard: React.FC = () => {
             onClick={fetchOrganisations}
             className="text-xs underline font-bold text-accent"
           >
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       )}
@@ -215,11 +234,11 @@ export const OrganisationsDashboard: React.FC = () => {
       {/* Directory Grid */}
       {loading ? (
         <div className="p-12 text-center text-muted text-sm">
-          Loading accredited organisations...
+          {t("loading")}
         </div>
       ) : filteredOrgs.length === 0 ? (
         <div className="p-12 text-center bg-surface border border-line rounded-xl text-muted text-sm shadow-card">
-          No organisations match the selected filter.
+          {t("noData")}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -234,7 +253,7 @@ export const OrganisationsDashboard: React.FC = () => {
                     {org.name}
                   </h3>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-subtle text-muted border border-line shrink-0">
-                    {OrganisationTypeLabels[org.type] || "Partner"}
+                    {getOrgTypeLabel(org.type)}
                   </span>
                 </div>
 
@@ -261,7 +280,7 @@ export const OrganisationsDashboard: React.FC = () => {
               <div className="mt-5 pt-3.5 border-t border-line flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1.5 font-semibold text-fg">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  <span>Active Partner</span>
+                  <span>{t("activePartner")}</span>
                 </div>
                 <span className="text-muted font-mono text-[11px]">
                   {new Date(org.createdAt).toLocaleDateString()}

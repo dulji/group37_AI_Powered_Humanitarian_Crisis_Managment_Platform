@@ -1,5 +1,6 @@
 import React from "react";
 import { Radio, Cpu } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
 
 interface StatusStripProps {
   online?: boolean;
@@ -12,6 +13,8 @@ export const StatusStrip: React.FC<StatusStripProps> = ({
   outboxPendingCount = 0,
   aiMode = "Standard",
 }) => {
+  const { t } = useLanguage();
+
   return (
     <div className="w-full bg-surface-subtle/80 border-b border-line px-4 sm:px-8 py-1.5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted font-ui">
       {/* Online / Offline status */}
@@ -22,7 +25,7 @@ export const StatusStrip: React.FC<StatusStripProps> = ({
           }`}
         />
         <span className="font-semibold text-fg">
-          {online ? "System Online" : "Offline · Local Queue Mode"}
+          {online ? t("statusOnline") : t("statusOffline")}
         </span>
       </div>
 
@@ -31,11 +34,11 @@ export const StatusStrip: React.FC<StatusStripProps> = ({
         <div className="flex items-center gap-1.5">
           <Radio className="h-3.5 w-3.5 text-muted" />
           <span>
-            Outbox:{" "}
+            {t("outboxLabel")}:{" "}
             <strong className="font-mono text-fg">
               {outboxPendingCount === 0
-                ? "All events delivered"
-                : `${outboxPendingCount} pending`}
+                ? t("outboxAllDelivered")
+                : `${outboxPendingCount} ${t("outboxPending")}`}
             </strong>
           </span>
         </div>
@@ -43,14 +46,14 @@ export const StatusStrip: React.FC<StatusStripProps> = ({
         <div className="flex items-center gap-1.5">
           <Cpu className="h-3.5 w-3.5 text-muted" />
           <span>
-            AI Engine:{" "}
+            {t("aiEngineLabel")}:{" "}
             <strong className="text-fg">
               {!online ? (
-                <span className="text-muted italic">Unavailable (Offline)</span>
+                <span className="text-muted italic">{t("aiUnavailable")}</span>
               ) : aiMode === "Gemini" ? (
-                <span className="text-accent font-bold">Google Gemini 3.5 Flash (Live)</span>
+                <span className="text-accent font-bold">{t("aiGeminiLive")}</span>
               ) : (
-                "Standard Rules Engine"
+                t("aiStandard")
               )}
             </strong>
           </span>

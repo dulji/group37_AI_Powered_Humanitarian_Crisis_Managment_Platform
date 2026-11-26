@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
 using Humanitarian_Crisis_Management_Platform.Infrastructure;
 using Humanitarian_Crisis_Management_Platform.Infrastructure.Modules;
 using Humanitarian_Crisis_Management_Platform.Middleware;
@@ -113,4 +114,18 @@ app.MapGet("/api/system/status", (IConfiguration config) =>
     return Results.Ok(new { isAiLive = hasGemini, online = true });
 });
 
+app.MapPost("/api/ai/translate", async (TranslateBatchRequest request, IGeminiTranslationService translationService, CancellationToken ct) =>
+{
+    if (request.Texts == null || request.Texts.Count == 0)
+    {
+        return Results.BadRequest(new { message = "At least one text string is required for translation." });
+    }
+
+    var targetLang = request.TargetLanguage ?? "en";
+    var results = await translationService.TranslateBatchAsync(request.Texts, targetLang, ct);
+    return Results.Ok(new { translations = results, targetLanguage = targetLang });
+});
+
 app.Run();
+
+public record TranslateBatchRequest(List<string> Texts, string? TargetLanguage);
