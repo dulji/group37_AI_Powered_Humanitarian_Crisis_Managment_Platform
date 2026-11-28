@@ -1,6 +1,8 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { apiClient } from "./api/apiClient";
 import { AuthProvider } from "./context/AuthContext";
+import { LanguageProvider, useLanguage } from "./context/LanguageContext";
 import { Navbar } from "./components/Navbar";
 import { StatusStrip } from "./components/StatusStrip";
 import { AuthModal } from "./components/AuthModal";
@@ -20,94 +22,116 @@ import {
 } from "lucide-react";
 
 export function MainApp() {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<string>("organisations");
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [aiMode, setAiMode] = useState<"Gemini" | "Standard">("Standard");
+  const [isOnline, setIsOnline] = useState<boolean>(true);
+
+  useEffect(() => {
+    const checkStatus = () => {
+      apiClient
+        .get("/system/status")
+        .then((res) => {
+          setAiMode(res.data.isAiLive ? "Gemini" : "Standard");
+          setIsOnline(res.data.online ?? true);
+        })
+        .catch(() => {
+          setAiMode("Standard");
+          setIsOnline(false);
+        });
+    };
+
+    checkStatus();
+    const interval = setInterval(checkStatus, 10000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="min-h-screen bg-bg text-fg flex flex-col font-ui antialiased">
       <Navbar onOpenLogin={() => setIsLoginModalOpen(true)} />
 
-      <StatusStrip online={true} outboxPendingCount={0} aiMode="Standard" />
+      <StatusStrip online={isOnline} outboxPendingCount={0} aiMode={aiMode} />
 
       <nav aria-label="Modules" className="border-b border-line bg-surface shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 sm:space-x-2 overflow-x-auto py-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-1.5 sm:gap-2 overflow-x-auto py-2">
 
           <button
             type="button"
             onClick={() => setActiveTab("organisations")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 cursor-pointer ${
               activeTab === "organisations"
                 ? "bg-accent/10 text-accent font-bold"
                 : "text-muted hover:text-fg hover:bg-surface-subtle"
             }`}
           >
             <Building2 className="h-4 w-4" />
-            <span>1. Organisations (M1)</span>
+            <span>{t("tabOrganisations")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("crises")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 cursor-pointer ${
               activeTab === "crises"
                 ? "bg-accent/10 text-accent font-bold"
                 : "text-muted hover:text-fg hover:bg-surface-subtle"
             }`}
           >
             <AlertTriangle className="h-4 w-4" />
-            <span>2. Crises & Requests (M2)</span>
+            <span>{t("tabCrises")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("shelters")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 cursor-pointer ${
               activeTab === "shelters"
                 ? "bg-accent/10 text-accent font-bold"
                 : "text-muted hover:text-fg hover:bg-surface-subtle"
             }`}
           >
             <Home className="h-4 w-4" />
-            <span>3. Shelters (M3)</span>
+            <span>{t("tabShelters")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("resources")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 cursor-pointer ${
               activeTab === "resources"
                 ? "bg-accent/10 text-accent font-bold"
                 : "text-muted hover:text-fg hover:bg-surface-subtle"
             }`}
           >
             <Package className="h-4 w-4" />
-            <span>Emergency Inventory & Resources (M3)</span>
+            <span>{t("tabResources")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("citizens")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 cursor-pointer ${
               activeTab === "citizens"
                 ? "bg-accent/10 text-accent font-bold"
                 : "text-muted hover:text-fg hover:bg-surface-subtle"
             }`}
           >
             <Users className="h-4 w-4" />
-            <span>4. Citizen Portal (M5)</span>
+            <span>{t("tabCitizens")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("volunteers")}
-            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg transition shrink-0 cursor-pointer ${
               activeTab === "volunteers"
                 ? "bg-accent/10 text-accent font-bold"
                 : "text-muted hover:text-fg hover:bg-surface-subtle"
             }`}
           >
             <HeartHandshake className="h-4 w-4" />
-            <span>5. Volunteers & Donors (M6)</span>
+            <span>{t("tabVolunteers")}</span>
           </button>
 
         </div>
@@ -132,8 +156,10 @@ export function MainApp() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <MainApp />
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <MainApp />
+      </AuthProvider>
+    </LanguageProvider>
   );
 }

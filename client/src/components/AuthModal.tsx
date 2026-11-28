@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
-import { X, Lock, Mail, ShieldAlert, Eye, EyeOff } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
+import { X, Lock, Mail, ShieldAlert, Eye, EyeOff, User, Phone, HeartHandshake } from "lucide-react";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -8,19 +9,62 @@ interface AuthModalProps {
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
-  const { login, quickLogin, error } = useAuth();
+  const { login, register, error } = useAuth();
+  const { t } = useLanguage();
+  const [mode, setMode] = useState<"signin" | "register">("signin");
+  
+  // Form states
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [role, setRole] = useState<"Citizen" | "Volunteer">("Citizen");
+  
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const resetForm = () => {
+    setEmail("");
+    setPassword("");
+    setFirstName("");
+    setLastName("");
+    setPhoneNumber("");
+    setShowPassword(false);
+  };
+
+  // Reset form whenever modal closes or opens fresh
+  useEffect(() => {
+    if (!isOpen) {
+      resetForm();
+      setMode("signin");
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
+
+  const handleClose = () => {
+    resetForm();
+    onClose();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await login(email, password);
+      if (mode === "signin") {
+        await login(email, password);
+      } else {
+        await register({
+          email,
+          password,
+          firstName,
+          lastName,
+          phoneNumber: phoneNumber.trim() || undefined,
+          role,
+        });
+      }
+      resetForm();
       onClose();
     } catch {
       // Handled by AuthContext
@@ -29,16 +73,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  const handleQuick = async (role: "admin" | "manager" | "responder") => {
-    setLoading(true);
-    try {
-      await quickLogin(role);
-      onClose();
-    } catch {
-      // Handled
-    } finally {
-      setLoading(false);
-    }
+  const switchMode = (newMode: "signin" | "register") => {
+    setMode(newMode);
+    setPassword(""); // Never carry over password between modes
   };
 
   return (
@@ -46,15 +83,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto"
     >
-      <div className="bg-surface border border-line w-full max-w-md p-6 sm:p-7 rounded-2xl shadow-2xl relative text-fg font-ui space-y-5">
+      <div className="bg-surface border border-line w-full max-w-md p-6 sm:p-7 rounded-2xl shadow-2xl relative text-fg font-ui space-y-5 my-8">
         {/* Close Button */}
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           aria-label="Close"
-          className="absolute top-5 right-5 text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface-subtle transition"
+          className="absolute top-5 right-5 text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface-subtle transition cursor-pointer"
         >
           <X className="h-5 w-5" />
         </button>
@@ -66,10 +103,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           </div>
           <div>
             <h2 id="auth-modal-title" className="text-xl font-extrabold text-fg">
-              Sign In to CrisisSync
+              {mode === "signin" ? t("authSignInTitle") : t("authRegisterTitle")}
             </h2>
             <p className="text-xs text-muted">
-              Secure role-based incident operations
+              {mode === "signin"
+                ? "Secure role-based incident operations"
+                : "Register for relief assistance or field volunteering"}
             </p>
           </div>
         </div>
@@ -81,10 +120,102 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+          {/* Registration-only fields */}
+          {mode === "register" && (
+            <>
+              {/* Account Type Selector */}
+              <div>
+                <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                  Registering As:
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRole("Citizen")}
+                    className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                      role === "Citizen"
+                        ? "bg-accent/10 border-accent text-accent font-bold shadow-xs"
+                        : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
+                    }`}
+                  >
+                    <User className="h-3.5 w-3.5" />
+                    <span>Citizen (Victim / Resident)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRole("Volunteer")}
+                    className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                      role === "Volunteer"
+                        ? "bg-accent/10 border-accent text-accent font-bold shadow-xs"
+                        : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
+                    }`}
+                  >
+                    <HeartHandshake className="h-3.5 w-3.5" />
+                    <span>Volunteer (Field Helper)</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Name Fields */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="reg-first-name" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+                    First Name *
+                  </label>
+                  <input
+                    id="reg-first-name"
+                    type="text"
+                    required
+                    autoComplete="given-name"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="Kasun"
+                    className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="reg-last-name" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+                    Last Name *
+                  </label>
+                  <input
+                    id="reg-last-name"
+                    type="text"
+                    required
+                    autoComplete="family-name"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Perera"
+                    className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                  />
+                </div>
+              </div>
+
+              {/* Phone Field */}
+              <div>
+                <label htmlFor="reg-phone" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+                  Phone Number (Optional)
+                </label>
+                <div className="relative">
+                  <Phone className="h-4 w-4 text-muted absolute left-3.5 top-3" />
+                  <input
+                    id="reg-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    placeholder="+94 77 123 4567"
+                    className="w-full h-10 bg-surface border border-line-strong rounded-lg pl-10 pr-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Email Field */}
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-              Email Address
+            <label htmlFor="auth-email" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+              Email Address *
             </label>
             <div className="relative">
               <Mail className="h-4 w-4 text-muted absolute left-3.5 top-3" />
@@ -92,17 +223,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 id="auth-email"
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@crisis.org"
+                placeholder="name@crisis.org"
                 className="w-full h-10 bg-surface border border-line-strong rounded-lg pl-10 pr-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
               />
             </div>
           </div>
 
+          {/* Password Field */}
           <div>
-            <label htmlFor="auth-pass" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-              Password
+            <label htmlFor="auth-pass" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+              Password * {mode === "register" && <span className="text-[11px] font-normal text-muted">(min. 6 chars)</span>}
             </label>
             <div className="relative">
               <Lock className="h-4 w-4 text-muted absolute left-3.5 top-3" />
@@ -110,6 +243,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 id="auth-pass"
                 type={showPassword ? "text" : "password"}
                 required
+                minLength={6}
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -119,7 +254,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2.5 top-2.5 text-muted hover:text-fg p-1 rounded-md"
+                className="absolute right-2.5 top-2.5 text-muted hover:text-fg p-1 rounded-md cursor-pointer"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -129,40 +264,43 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-sm rounded-lg shadow-xs hover:shadow transition mt-2 flex items-center justify-center"
+            className="w-full h-11 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-sm rounded-lg shadow-xs hover:shadow transition mt-3 flex items-center justify-center cursor-pointer"
           >
-            {loading ? "Authenticating..." : "Sign in"}
+            {loading
+              ? mode === "signin"
+                ? "Authenticating..."
+                : "Creating account..."
+              : mode === "signin"
+              ? t("authSubmitLogin")
+              : t("authSubmitRegister")}
           </button>
         </form>
 
-        {/* Demo Accounts */}
-        <div className="pt-3 border-t border-line">
-          <p className="text-xs font-semibold text-muted uppercase tracking-wider text-center mb-2.5">
-            Quick-fill demo roles:
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuick("admin")}
-              className="h-9 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs transition text-center"
-            >
-              SuperAdmin
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuick("manager")}
-              className="h-9 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs transition text-center"
-            >
-              Manager
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuick("responder")}
-              className="h-9 bg-surface border border-line hover:bg-surface-subtle text-fg text-xs font-semibold rounded-lg shadow-xs transition text-center"
-            >
-              Responder
-            </button>
-          </div>
+        {/* Toggle between Sign In and Register */}
+        <div className="pt-3 border-t border-line text-center text-xs text-muted">
+          {mode === "signin" ? (
+            <p>
+              {t("authNoAccount")}{" "}
+              <button
+                type="button"
+                onClick={() => switchMode("register")}
+                className="text-accent font-bold hover:underline cursor-pointer ml-1"
+              >
+                {t("authRegisterLink")}
+              </button>
+            </p>
+          ) : (
+            <p>
+              {t("authHaveAccount")}{" "}
+              <button
+                type="button"
+                onClick={() => switchMode("signin")}
+                className="text-accent font-bold hover:underline cursor-pointer ml-1"
+              >
+                {t("authLoginLink")}
+              </button>
+            </p>
+          )}
         </div>
       </div>
     </div>

@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import { shelterService } from "../api/shelterService";
 import type { Shelter, CreateShelterRequest } from "../types/api";
 import {
@@ -29,6 +31,10 @@ const emptyForm: CreateShelterRequest = {
 };
 
 export function SheltersDashboard() {
+    const { user } = useAuth();
+    const { t } = useLanguage();
+    const canManageShelters = user?.role === "SuperAdmin" || user?.role === "CrisisManager" || user?.role === "ShelterManager";
+
     const [shelters, setShelters] = useState<Shelter[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -166,17 +172,14 @@ export function SheltersDashboard() {
 
     return (
         <div className="space-y-6">
-            {/* Module Eyebrow Header */}
+            {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-line pb-5">
                 <div>
-                    <span className="text-xs font-mono font-bold tracking-wider uppercase text-accent">
-                        Module 3 · Logistics & Evacuation Infrastructure
-                    </span>
-                    <h2 className="text-2xl sm:text-3xl font-extrabold text-fg mt-0.5">
-                        Emergency Shelters & Safe Havens
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
+                        {t("sheltersTitle")}
                     </h2>
                     <p className="text-sm text-muted mt-1">
-                        Accredited disaster safe havens, evacuation capacities, and live occupancy across crisis sectors.
+                        {t("sheltersSubtitle")}
                     </p>
                 </div>
 
@@ -185,44 +188,46 @@ export function SheltersDashboard() {
                         type="button"
                         onClick={() => void loadShelters()}
                         disabled={loading}
-                        className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle hover:border-line-strong text-fg text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition disabled:opacity-50"
+                        className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle hover:border-line-strong text-fg text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
                     >
                         <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-                        <span>Refresh</span>
+                        <span>{t("refresh")}</span>
                     </button>
-                    <button
-                        type="button"
-                        onClick={openCreateForm}
-                        className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition"
-                    >
-                        <Plus className="h-4 w-4" />
-                        <span>Register haven</span>
-                    </button>
+                    {canManageShelters && (
+                        <button
+                            type="button"
+                            onClick={openCreateForm}
+                            className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                        >
+                            <Plus className="h-4 w-4" />
+                            <span>{t("registerHaven")}</span>
+                        </button>
+                    )}
                 </div>
             </div>
 
             {/* KPI Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                 <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-                    <span className="text-xs font-bold text-muted uppercase tracking-wider">Total Shelters</span>
+                    <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiTotalShelters")}</span>
                     <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                         {shelters.length}
                     </div>
-                    <p className="text-xs text-muted mt-1">Accredited safe havens in registry</p>
+                    <p className="text-xs text-muted mt-1">{t("kpiTotalSheltersDesc")}</p>
                 </div>
 
                 <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
-                    <span className="text-xs font-bold text-muted uppercase tracking-wider">Total Haven Capacity</span>
+                    <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiTotalHavenCapacity")}</span>
                     <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                         {totalCapacity.toLocaleString()}
                     </div>
-                    <p className="text-xs text-muted mt-1">Maximum accredited evacuee beds</p>
+                    <p className="text-xs text-muted mt-1">{t("kpiTotalHavenCapacityDesc")}</p>
                 </div>
 
                 <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-muted uppercase tracking-wider">Active Occupancy</span>
-                        <span className="text-xs font-mono font-bold text-muted">{occupancyPercent}% load</span>
+                        <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiActiveOccupancy")}</span>
+                        <span className="text-xs font-mono font-bold text-muted">{occupancyPercent}% {t("kpiOccupancyLoad")}</span>
                     </div>
                     <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
                         {totalOccupancy.toLocaleString()}
@@ -248,7 +253,7 @@ export function SheltersDashboard() {
                             : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
                             }`}
                     >
-                        All Shelters ({shelters.length})
+                        {t("allShelters")} ({shelters.length})
                     </button>
                     <button
                         type="button"
@@ -259,7 +264,7 @@ export function SheltersDashboard() {
                             }`}
                     >
                         <Accessibility className="h-3.5 w-3.5" />
-                        <span>Accessible Only ({accessibleCount})</span>
+                        <span>{t("accessibleOnly")} ({accessibleCount})</span>
                     </button>
                     <button
                         type="button"
@@ -269,7 +274,7 @@ export function SheltersDashboard() {
                             : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
                             }`}
                     >
-                        Available Space ({availableCount})
+                        {t("availableSpace")} ({availableCount})
                     </button>
                 </div>
 
@@ -277,7 +282,7 @@ export function SheltersDashboard() {
                     <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted" />
                     <input
                         type="text"
-                        placeholder="Search shelters or locations..."
+                        placeholder={t("searchSheltersPlaceholder")}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full pl-9 pr-3 py-1.5 text-xs bg-surface border border-line-strong rounded-lg text-fg placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
@@ -297,7 +302,7 @@ export function SheltersDashboard() {
                         onClick={() => void loadShelters()}
                         className="text-xs underline font-bold text-accent"
                     >
-                        Retry Connection
+                        {t("retryConnection")}
                     </button>
                 </div>
             )}
@@ -306,16 +311,16 @@ export function SheltersDashboard() {
             {loading ? (
                 <div className="p-12 text-center text-muted text-sm">
                     <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-accent" />
-                    Loading registered safe havens...
+                    {t("loadingShelters")}
                 </div>
             ) : filteredShelters.length === 0 ? (
                 <div className="p-12 text-center bg-surface border border-line rounded-xl text-muted text-sm shadow-card space-y-3">
                     <Home className="h-8 w-8 mx-auto text-muted/60" />
-                    <p className="font-semibold text-fg">No shelters match the criteria</p>
+                    <p className="font-semibold text-fg">{t("noSheltersTitle")}</p>
                     <p className="text-xs text-muted max-w-sm mx-auto">
                         {searchQuery
-                            ? "No records matched your search query. Try clearing the filter."
-                            : "No emergency evacuation safe havens are registered in this sector."}
+                            ? t("noSheltersSearch")
+                            : t("noSheltersDesc")}
                     </p>
                 </div>
             ) : (
@@ -338,11 +343,11 @@ export function SheltersDashboard() {
                                         {shelter.isAccessible ? (
                                             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 shrink-0 flex items-center gap-1">
                                                 <Accessibility className="h-3 w-3" />
-                                                <span>Accessible</span>
+                                                <span>{t("badgeAccessible")}</span>
                                             </span>
                                         ) : (
                                             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-subtle text-muted border border-line shrink-0">
-                                                Standard
+                                                {t("badgeStandard")}
                                             </span>
                                         )}
                                     </div>
@@ -369,9 +374,9 @@ export function SheltersDashboard() {
                                     {/* Capacity Bar */}
                                     <div className="border-t border-line/60 pt-3">
                                         <div className="flex items-center justify-between text-xs mb-1.5">
-                                            <span className="text-muted font-medium">Evacuee Load</span>
+                                            <span className="text-muted font-medium">{t("evacueeLoad")}</span>
                                             <span className="font-mono font-bold text-fg">
-                                                {shelter.occupancy} / {shelter.capacity} beds
+                                                {shelter.occupancy} / {shelter.capacity} {t("beds")}
                                             </span>
                                         </div>
                                         <div className="w-full bg-surface-subtle border border-line rounded-full h-2 overflow-hidden">
@@ -382,33 +387,35 @@ export function SheltersDashboard() {
                                             />
                                         </div>
                                         <div className="flex items-center justify-between text-[11px] font-mono mt-1 text-muted">
-                                            <span>{percent}% full</span>
+                                            <span>{percent}{t("percentFull")}</span>
                                             <span className={isFull ? "text-red-500 font-bold" : "text-emerald-600 font-semibold"}>
-                                                {isFull ? "Full capacity" : `${shelter.availableCapacity} available`}
+                                                {isFull ? t("fullCapacity") : `${shelter.availableCapacity} ${t("available")}`}
                                             </span>
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Card Actions */}
-                                <div className="flex items-center justify-end gap-2 pt-4 mt-4 border-t border-line">
-                                    <button
-                                        type="button"
-                                        onClick={() => openEditForm(shelter)}
-                                        className="h-8 px-3 bg-surface border border-line hover:border-line-strong hover:bg-surface-subtle text-xs font-semibold rounded-lg text-fg shadow-xs flex items-center gap-1.5 transition"
-                                    >
-                                        <Pencil className="h-3.5 w-3.5 text-muted" />
-                                        <span>Edit</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => void handleDelete(shelter)}
-                                        className="h-8 px-2.5 bg-surface border border-line hover:bg-red-500/10 hover:border-red-500/20 text-muted hover:text-red-600 text-xs font-semibold rounded-lg shadow-xs transition"
-                                        title="Decommission shelter"
-                                    >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
-                                </div>
+                                {canManageShelters && (
+                                    <div className="flex items-center justify-end gap-2 pt-4 mt-4 border-t border-line">
+                                        <button
+                                            type="button"
+                                            onClick={() => openEditForm(shelter)}
+                                            className="h-8 px-3 bg-surface border border-line hover:border-line-strong hover:bg-surface-subtle text-xs font-semibold rounded-lg text-fg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                                        >
+                                            <Pencil className="h-3.5 w-3.5 text-muted" />
+                                            <span>{t("edit")}</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => void handleDelete(shelter)}
+                                            className="h-8 px-2.5 bg-surface border border-line hover:bg-red-500/10 hover:border-red-500/20 text-muted hover:text-red-600 text-xs font-semibold rounded-lg shadow-xs transition cursor-pointer"
+                                            title={t("decommissionShelter")}
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         );
                     })}

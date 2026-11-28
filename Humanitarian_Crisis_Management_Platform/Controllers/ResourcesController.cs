@@ -1,5 +1,6 @@
-﻿using Humanitarian_Crisis_Management_Platform.Application.Resources.DTOs;
+using Humanitarian_Crisis_Management_Platform.Application.Resources.DTOs;
 using Humanitarian_Crisis_Management_Platform.Application.Resources.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 
@@ -7,6 +8,7 @@ namespace Humanitarian_Crisis_Management_Platform.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class ResourcesController : ControllerBase
 
     {
@@ -62,6 +64,7 @@ namespace Humanitarian_Crisis_Management_Platform.Controllers
 
         // POST: api/Resources
         [HttpPost]
+        [Authorize(Roles = "SuperAdmin,CrisisManager,LogisticsOfficer")]
         public async Task<IActionResult> CreateResource(
             [FromBody] CreateResourceDto dto)
         {
@@ -75,6 +78,7 @@ namespace Humanitarian_Crisis_Management_Platform.Controllers
 
         // PUT: api/Resources/{id}
         [HttpPut("{id:guid}")]
+        [Authorize(Roles = "SuperAdmin,CrisisManager,LogisticsOfficer")]
         public async Task<IActionResult> UpdateResource(
             Guid id,
             [FromBody] UpdateResourceDto dto)
@@ -89,6 +93,7 @@ namespace Humanitarian_Crisis_Management_Platform.Controllers
 
         // DELETE: api/Resources/{id}
         [HttpDelete("{id:guid}")]
+        [Authorize(Roles = "SuperAdmin,CrisisManager")]
         public async Task<IActionResult> DeleteResource(Guid id)
         {
             var deleted = await _resourceService.DeleteResourceAsync(id);
@@ -102,6 +107,7 @@ namespace Humanitarian_Crisis_Management_Platform.Controllers
 
         // POST: api/Resources/{id}/stock-in
         [HttpPost("{id:guid}/stock-in")]
+        [Authorize(Roles = "SuperAdmin,CrisisManager,LogisticsOfficer")]
         public async Task<IActionResult> AddStock(
             Guid id,
             [FromBody] StockTransactionDto dto)
@@ -114,6 +120,7 @@ namespace Humanitarian_Crisis_Management_Platform.Controllers
 
         // POST: api/Resources/{id}/dispatch
         [HttpPost("{id:guid}/dispatch")]
+        [Authorize(Roles = "SuperAdmin,CrisisManager,LogisticsOfficer")]
         public async Task<IActionResult> DispatchStock(
             Guid id,
             [FromBody] StockTransactionDto dto)

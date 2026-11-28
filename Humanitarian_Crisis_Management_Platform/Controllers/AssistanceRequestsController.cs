@@ -1,14 +1,16 @@
-﻿using System;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Humanitarian_Crisis_Management_Platform.Application.Features.AssistanceRequests;
 using Humanitarian_Crisis_Management_Platform.Application.Features.AssistanceRequests.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Humanitarian_Crisis_Management_Platform.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class AssistanceRequestsController : ControllerBase
 {
     private readonly IAssistanceRequestService _assistanceRequestService;
@@ -19,6 +21,7 @@ public class AssistanceRequestsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Roles = "SuperAdmin,CrisisManager,FieldResponder,ShelterManager")]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
         var results = await _assistanceRequestService.GetAllRequestsAsync(cancellationToken);

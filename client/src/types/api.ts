@@ -36,6 +36,15 @@ export interface UserSession {
     accessToken: string;
 }
 
+export interface RegisterData {
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+    phoneNumber?: string;
+    role: "Citizen" | "Volunteer";
+}
+
 // 3. Organisation DTOs
 export interface Organisation {
     id: string;

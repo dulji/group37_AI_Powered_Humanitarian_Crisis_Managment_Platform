@@ -1,5 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import {
   Package,
   Plus,
@@ -24,6 +26,13 @@ type FormMode = "create" | "edit";
 type StockMode = "stock-in" | "dispatch";
 
 export function ResourcesDashboard() {
+  const { user } = useAuth();
+  const { t } = useLanguage();
+  const canManageResources =
+    user?.role === "SuperAdmin" ||
+    user?.role === "CrisisManager" ||
+    user?.role === "LogisticsOfficer";
+
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -228,218 +237,238 @@ export function ResourcesDashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-line pb-5">
         <div>
-          <div className="flex items-center gap-2 text-sky-400 mb-2">
-            <Package size={22} />
-            <span className="text-sm font-semibold uppercase tracking-wider">
-              Member 3 · Resource Management
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white">
-            Emergency Inventory & Resources
-          </h1>
-          <p className="text-gray-400 text-sm mt-2">
-            Manage emergency supplies, stock levels and resource movements.
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
+            {t("inventoryTitle")}
+          </h2>
+          <p className="text-sm text-muted mt-1">
+            {t("inventorySubtitle")}
           </p>
         </div>
 
-        <button
-          onClick={openCreateForm}
-          className="flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-500 text-white px-4 py-3 rounded-lg font-semibold transition"
-        >
-          <Plus size={18} />
-          Add Resource
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => void loadResources()}
+            disabled={loading}
+            className="h-10 px-3.5 bg-surface border border-line hover:bg-surface-subtle hover:border-line-strong text-fg text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            <span>{t("refresh")}</span>
+          </button>
+          {canManageResources && (
+            <button
+              type="button"
+              onClick={openCreateForm}
+              className="h-10 px-4 bg-accent hover:bg-accent-hover text-on-accent text-sm font-semibold rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>{t("addResource")}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Error message */}
       {error && (
-        <div className="flex items-center justify-between gap-3 bg-red-950/50 border border-red-800 text-red-300 p-4 rounded-lg">
-          <p className="text-sm">{error}</p>
-          <button onClick={() => setError("")} aria-label="Close error">
+        <div className="flex items-center justify-between gap-3 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 p-4 rounded-xl shadow-xs">
+          <p className="text-sm font-medium">{error}</p>
+          <button onClick={() => setError("")} aria-label="Close error" className="text-red-500 hover:text-red-700 cursor-pointer">
             <X size={18} />
           </button>
         </div>
       )}
 
       {/* Summary cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+        <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
           <div className="flex justify-between items-center">
-            <p className="text-gray-400 text-sm">Active Resources</p>
-            <Package className="text-sky-400" size={22} />
+            <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiActiveResources")}</span>
+            <Package className="text-accent" size={20} />
           </div>
-          <p className="text-3xl font-bold text-white mt-3">
+          <p className="text-3xl font-extrabold text-fg mt-2 font-mono">
             {totalResources}
           </p>
+          <p className="text-xs text-muted mt-1">{t("kpiActiveResourcesDesc")}</p>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+        <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
           <div className="flex justify-between items-center">
-            <p className="text-gray-400 text-sm">Available Stock Units</p>
-            <Boxes className="text-emerald-400" size={22} />
+            <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiAvailableUnits")}</span>
+            <Boxes className="text-emerald-600 dark:text-emerald-400" size={20} />
           </div>
-          <p className="text-3xl font-bold text-white mt-3">
+          <p className="text-3xl font-extrabold text-fg mt-2 font-mono">
             {totalAvailable.toLocaleString()}
           </p>
+          <p className="text-xs text-muted mt-1">{t("kpiAvailableUnitsDesc")}</p>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+        <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
           <div className="flex justify-between items-center">
-            <p className="text-gray-400 text-sm">Low Stock Alerts</p>
-            <AlertTriangle className="text-amber-400" size={22} />
+            <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiLowStockAlerts")}</span>
+            <AlertTriangle className={lowStockCount > 0 ? "text-amber-500" : "text-muted"} size={20} />
           </div>
-          <p className="text-3xl font-bold text-white mt-3">
+          <p className="text-3xl font-extrabold text-fg mt-2 font-mono">
             {lowStockCount}
           </p>
+          <p className="text-xs text-muted mt-1">{t("kpiLowStockAlertsDesc")}</p>
         </div>
       </div>
 
       {/* Low stock alert */}
       {lowStockCount > 0 && (
-        <div className="flex items-start gap-3 bg-amber-950/30 border border-amber-800/60 rounded-xl p-4">
-          <AlertTriangle className="text-amber-400 mt-0.5" size={20} />
+        <div className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-amber-800 dark:text-amber-300">
+          <AlertTriangle className="text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" size={20} />
           <div>
-            <h3 className="font-semibold text-amber-300">
-              Low stock warning
+            <h3 className="font-semibold text-sm">
+              {t("lowStockWarning")}
             </h3>
-            <p className="text-sm text-amber-200/70 mt-1">
+            <p className="text-xs text-amber-700/80 dark:text-amber-300/80 mt-0.5">
               {lowStockCount} active resource(s) have reached or fallen below
-              their minimum stock levels.
+              their minimum stock levels and require restocking.
             </p>
           </div>
         </div>
       )}
 
       {/* Inventory table */}
-      <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
-        <div className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-800">
+      <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-card">
+        <div className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line">
           <div>
-            <h2 className="text-lg font-bold text-white">Resource Inventory</h2>
-            <p className="text-xs text-gray-500 mt-1">
-              Current resource quantities from the backend
+            <h3 className="text-lg font-bold text-fg">{t("inventoryTableTitle")}</h3>
+            <p className="text-xs text-muted mt-0.5">
+              {t("inventoryTableSubtitle")}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 bg-gray-950 border border-gray-700 rounded-lg px-3 py-2">
-            <Search size={17} className="text-gray-500" />
+          <div className="relative flex items-center bg-surface border border-line rounded-lg px-3 py-2 focus-within:border-accent shadow-xs w-full sm:w-64">
+            <Search size={16} className="text-muted shrink-0 mr-2" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search resources..."
-              className="bg-transparent outline-none text-sm text-white w-full sm:w-52"
+              placeholder={t("search")}
+              className="bg-transparent outline-none text-sm text-fg placeholder:text-muted w-full"
             />
           </div>
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-gray-400">
-            <RefreshCw className="animate-spin mx-auto mb-3" size={24} />
-            Loading inventory...
+          <div className="p-12 text-center text-muted">
+            <RefreshCw className="animate-spin mx-auto mb-3 text-accent" size={24} />
+            <p className="text-sm font-medium">{t("loading")}</p>
           </div>
         ) : filteredResources.length === 0 ? (
-          <div className="p-12 text-center text-gray-400">
-            <Package size={32} className="mx-auto mb-3 text-gray-600" />
-            <p>No resources found.</p>
+          <div className="p-12 text-center text-muted">
+            <Package size={36} className="mx-auto mb-3 text-muted/50" />
+            <p className="text-sm font-medium text-fg">{t("noData")}</p>
+            <p className="text-xs text-muted mt-1">Try adjusting your search criteria or register a new resource.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-gray-950 text-gray-400 uppercase text-xs">
+              <thead className="bg-surface-subtle border-b border-line text-muted uppercase text-xs font-mono font-semibold">
                 <tr>
-                  <th className="px-5 py-4">Resource</th>
-                  <th className="px-5 py-4">Category</th>
-                  <th className="px-5 py-4">Total</th>
-                  <th className="px-5 py-4">Available</th>
-                  <th className="px-5 py-4">Minimum</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-5 py-4">Actions</th>
+                  <th className="px-5 py-3.5">{t("colResourceName")}</th>
+                  <th className="px-5 py-3.5">{t("colCategory")}</th>
+                  <th className="px-5 py-3.5">Total</th>
+                  <th className="px-5 py-3.5">{t("colAvailableStock")}</th>
+                  <th className="px-5 py-3.5">{t("colMinThreshold")}</th>
+                  <th className="px-5 py-3.5">{t("status")}</th>
+                  <th className="px-5 py-3.5 text-right">{t("actions")}</th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-800">
+              <tbody className="divide-y divide-line">
                 {filteredResources.map((resource) => (
-                  <tr key={resource.id} className="hover:bg-gray-800/40">
-                    <td className="px-5 py-4 font-medium text-white">
-                      {resource.name}
-                      <p className="text-xs text-gray-500 mt-1">
-                        {resource.unit}
-                      </p>
+                  <tr key={resource.id} className="hover:bg-surface-subtle/50 transition">
+                    <td className="px-5 py-4">
+                      <div className="font-semibold text-fg">{resource.name}</div>
+                      <div className="text-xs text-muted font-mono mt-0.5">
+                        Unit: {resource.unit}
+                      </div>
                     </td>
-                    <td className="px-5 py-4 text-gray-300">
-                      {resource.category}
+                    <td className="px-5 py-4 text-muted">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-subtle border border-line text-fg">
+                        {t("cat" + resource.category, resource.category)}
+                      </span>
                     </td>
-                    <td className="px-5 py-4 text-gray-300">
-                      {resource.totalQuantity}
+                    <td className="px-5 py-4 font-mono text-muted">
+                      {resource.totalQuantity.toLocaleString()}
                     </td>
-                    <td className="px-5 py-4 text-white font-semibold">
-                      {resource.availableQuantity}
+                    <td className="px-5 py-4 font-mono font-bold text-fg">
+                      {resource.availableQuantity.toLocaleString()}
                     </td>
-                    <td className="px-5 py-4 text-gray-300">
-                      {resource.minimumStockLevel}
+                    <td className="px-5 py-4 font-mono text-muted">
+                      {resource.minimumStockLevel.toLocaleString()}
                     </td>
                     <td className="px-5 py-4">
                       {!resource.isActive ? (
-                        <span className="text-gray-400 bg-gray-800 px-2 py-1 rounded text-xs">
-                          Inactive
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-subtle border border-line text-muted">
+                          {t("statusInactive")}
                         </span>
                       ) : resource.isLowStock ? (
-                        <span className="text-amber-300 bg-amber-950 px-2 py-1 rounded text-xs">
-                          Low Stock
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400">
+                          {t("statusLowStock")}
                         </span>
                       ) : (
-                        <span className="text-emerald-300 bg-emerald-950 px-2 py-1 rounded text-xs">
-                          Available
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400">
+                          {t("statusAvailable")}
                         </span>
                       )}
                     </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2">
-                        <button
-                          title="Edit resource"
-                          onClick={() => openEditForm(resource)}
-                          className="p-2 rounded hover:bg-gray-700 text-sky-400"
-                        >
-                          <Pencil size={16} />
-                        </button>
-                        <button
-                          title="Stock in"
-                          onClick={() => openStockForm(resource, "stock-in")}
-                          disabled={!resource.isActive}
-                          className="p-2 rounded hover:bg-gray-700 text-emerald-400 disabled:opacity-30"
-                        >
-                          <ArrowDownToLine size={16} />
-                        </button>
-                        <button
-                          title="Dispatch stock"
-                          onClick={() => openStockForm(resource, "dispatch")}
-                          disabled={!resource.isActive}
-                          className="p-2 rounded hover:bg-gray-700 text-amber-400 disabled:opacity-30"
-                        >
-                          <Truck size={16} />
-                        </button>
+                    <td className="px-5 py-4 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {canManageResources && (
+                          <>
+                            <button
+                              title="Edit resource"
+                              onClick={() => openEditForm(resource)}
+                              className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-muted hover:text-fg transition shadow-xs cursor-pointer"
+                            >
+                              <Pencil size={15} />
+                            </button>
+                            <button
+                              title="Stock in"
+                              onClick={() => openStockForm(resource, "stock-in")}
+                              disabled={!resource.isActive}
+                              className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 transition shadow-xs disabled:opacity-30 cursor-pointer"
+                            >
+                              <ArrowDownToLine size={15} />
+                            </button>
+                            <button
+                              title="Dispatch stock"
+                              onClick={() => openStockForm(resource, "dispatch")}
+                              disabled={!resource.isActive}
+                              className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-accent hover:text-accent-hover transition shadow-xs disabled:opacity-30 cursor-pointer"
+                            >
+                              <Truck size={15} />
+                            </button>
+                          </>
+                        )}
                         <button
                           title="Inventory history"
                           onClick={() => viewHistory(resource)}
-                          className="p-2 rounded hover:bg-gray-700 text-purple-400"
+                          className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-muted hover:text-fg transition shadow-xs cursor-pointer"
                         >
-                          <History size={16} />
+                          <History size={15} />
                         </button>
                         <button
                           title="Alternative resources"
                           onClick={() => viewAlternatives(resource)}
-                          className="p-2 rounded hover:bg-gray-700 text-cyan-400"
+                          className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-muted hover:text-fg transition shadow-xs cursor-pointer"
                         >
-                          <Boxes size={16} />
+                          <Boxes size={15} />
                         </button>
-                        <button
-                          title="Delete resource"
-                          onClick={() => deleteResource(resource)}
-                          className="p-2 rounded hover:bg-gray-700 text-red-400"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                        {canManageResources && (
+                          <button
+                            title="Delete resource"
+                            onClick={() => deleteResource(resource)}
+                            className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-red-500 hover:text-red-700 transition shadow-xs cursor-pointer"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -449,15 +478,15 @@ export function ResourcesDashboard() {
           </div>
         )}
 
-        <div className="p-4 border-t border-gray-800 flex justify-between items-center">
-          <span className="text-xs text-gray-500">
-            Showing {filteredResources.length} resource(s)
+        <div className="p-4 border-t border-line flex justify-between items-center bg-surface-subtle/30">
+          <span className="text-xs text-muted font-mono">
+            Showing {filteredResources.length} of {resources.length} resource(s)
           </span>
           <button
             onClick={loadResources}
-            className="flex items-center gap-2 text-sm text-sky-400 hover:text-sky-300"
+            className="flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-accent-hover transition cursor-pointer"
           >
-            <RefreshCw size={15} />
+            <RefreshCw size={13} />
             Refresh
           </button>
         </div>
@@ -465,17 +494,21 @@ export function ResourcesDashboard() {
 
       {/* Create / Edit form */}
       {showForm && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={saveResource}
-            className="bg-gray-900 border border-gray-700 rounded-xl p-6 w-full max-w-lg space-y-4"
+            className="bg-surface border border-line rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4"
           >
-            <div className="flex justify-between items-center">
-              <h2 className="text-xl font-bold text-white">
+            <div className="flex justify-between items-center border-b border-line pb-3">
+              <h2 className="text-lg font-bold text-fg">
                 {formMode === "create" ? "Add New Resource" : "Edit Resource"}
               </h2>
-              <button type="button" onClick={() => setShowForm(false)}>
-                <X className="text-gray-400" />
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="text-muted hover:text-fg p-1 rounded-lg hover:bg-surface-subtle transition cursor-pointer"
+              >
+                <X size={18} />
               </button>
             </div>
 
@@ -484,8 +517,8 @@ export function ResourcesDashboard() {
               { label: "Category", key: "category", type: "text" },
               { label: "Unit", key: "unit", type: "text" },
             ].map((field) => (
-              <label key={field.key} className="block space-y-2">
-                <span className="text-sm text-gray-300">{field.label}</span>
+              <label key={field.key} className="block space-y-1.5">
+                <span className="text-xs font-semibold text-muted uppercase tracking-wider">{field.label}</span>
                 <input
                   required
                   type={field.type}
@@ -493,14 +526,14 @@ export function ResourcesDashboard() {
                   onChange={(e) =>
                     setForm({ ...form, [field.key]: e.target.value })
                   }
-                  className="w-full bg-gray-950 border border-gray-700 rounded-lg p-3 text-white outline-none focus:border-sky-500"
+                  className="w-full bg-surface-subtle/50 border border-line rounded-lg p-2.5 text-sm text-fg focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
                 />
               </label>
             ))}
 
             {formMode === "create" && (
-              <label className="block space-y-2">
-                <span className="text-sm text-gray-300">Initial Total Quantity</span>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-muted uppercase tracking-wider">Initial Total Quantity</span>
                 <input
                   type="number"
                   min="0"
@@ -509,13 +542,13 @@ export function ResourcesDashboard() {
                   onChange={(e) =>
                     setForm({ ...form, totalQuantity: Number(e.target.value) })
                   }
-                  className="w-full bg-gray-950 border border-gray-700 rounded-lg p-3 text-white"
+                  className="w-full bg-surface-subtle/50 border border-line rounded-lg p-2.5 text-sm text-fg focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
                 />
               </label>
             )}
 
-            <label className="block space-y-2">
-              <span className="text-sm text-gray-300">Minimum Stock Level</span>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-muted uppercase tracking-wider">Minimum Stock Level</span>
               <input
                 type="number"
                 min="0"
@@ -527,43 +560,51 @@ export function ResourcesDashboard() {
                     minimumStockLevel: Number(e.target.value),
                   })
                 }
-                className="w-full bg-gray-950 border border-gray-700 rounded-lg p-3 text-white"
+                className="w-full bg-surface-subtle/50 border border-line rounded-lg p-2.5 text-sm text-fg focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
               />
             </label>
 
-            <button
-              disabled={saving}
-              className="w-full bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white rounded-lg p-3 font-semibold"
-            >
-              {saving ? "Saving..." : formMode === "create" ? "Create Resource" : "Save Changes"}
-            </button>
+            <div className="pt-2">
+              <button
+                disabled={saving}
+                className="w-full bg-accent hover:bg-accent-hover text-on-accent rounded-lg p-2.5 font-semibold transition cursor-pointer shadow-xs disabled:opacity-50"
+              >
+                {saving ? "Saving..." : formMode === "create" ? "Create Resource" : "Save Changes"}
+              </button>
+            </div>
           </form>
         </div>
       )}
 
       {/* Stock-in / Dispatch form */}
       {showStockForm && selectedResource && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={submitStockTransaction}
-            className="bg-gray-900 border border-gray-700 rounded-xl p-6 w-full max-w-md space-y-4"
+            className="bg-surface border border-line rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4"
           >
-            <div className="flex justify-between items-center">
-              <h2 className="text-xl font-bold text-white">
+            <div className="flex justify-between items-center border-b border-line pb-3">
+              <h2 className="text-lg font-bold text-fg">
                 {stockMode === "stock-in" ? "Add Stock" : "Dispatch Stock"}
               </h2>
-              <button type="button" onClick={() => setShowStockForm(false)}>
-                <X className="text-gray-400" />
+              <button
+                type="button"
+                onClick={() => setShowStockForm(false)}
+                className="text-muted hover:text-fg p-1 rounded-lg hover:bg-surface-subtle transition cursor-pointer"
+              >
+                <X size={18} />
               </button>
             </div>
 
-            <p className="text-sm text-gray-400">{selectedResource.name}</p>
-            <p className="text-xs text-gray-500">
-              Currently available: {selectedResource.availableQuantity} {selectedResource.unit}
-            </p>
+            <div className="bg-surface-subtle border border-line rounded-lg p-3">
+              <p className="text-sm font-semibold text-fg">{selectedResource.name}</p>
+              <p className="text-xs text-muted mt-0.5">
+                Currently available: <span className="font-mono font-bold text-fg">{selectedResource.availableQuantity}</span> {selectedResource.unit}
+              </p>
+            </div>
 
-            <label className="block space-y-2">
-              <span className="text-sm text-gray-300">Quantity</span>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-muted uppercase tracking-wider">Quantity</span>
               <input
                 type="number"
                 min="1"
@@ -576,66 +617,82 @@ export function ResourcesDashboard() {
                     quantity: Number(e.target.value),
                   })
                 }
-                className="w-full bg-gray-950 border border-gray-700 rounded-lg p-3 text-white"
+                className="w-full bg-surface-subtle/50 border border-line rounded-lg p-2.5 text-sm text-fg focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
               />
             </label>
 
-            <label className="block space-y-2">
-              <span className="text-sm text-gray-300">Notes</span>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-muted uppercase tracking-wider">Notes</span>
               <textarea
                 maxLength={500}
                 value={stockForm.notes}
                 onChange={(e) =>
                   setStockForm({ ...stockForm, notes: e.target.value })
                 }
-                className="w-full bg-gray-950 border border-gray-700 rounded-lg p-3 text-white"
+                className="w-full bg-surface-subtle/50 border border-line rounded-lg p-2.5 text-sm text-fg focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
                 rows={3}
                 placeholder="Enter transaction details..."
               />
             </label>
 
-            <button
-              disabled={saving}
-              className="w-full bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white rounded-lg p-3 font-semibold"
-            >
-              {saving ? "Processing..." : "Confirm Transaction"}
-            </button>
+            <div className="pt-2">
+              <button
+                disabled={saving}
+                className="w-full bg-accent hover:bg-accent-hover text-on-accent rounded-lg p-2.5 font-semibold transition cursor-pointer shadow-xs disabled:opacity-50"
+              >
+                {saving ? "Processing..." : "Confirm Transaction"}
+              </button>
+            </div>
           </form>
         </div>
       )}
 
       {/* Inventory history panel */}
       {historyResource && (
-        <div className="bg-gray-900 border border-gray-700 rounded-xl p-5 space-y-4">
-          <div className="flex justify-between items-center">
-            <h2 className="font-bold text-white">
-              Inventory History – {historyResource.name}
-            </h2>
-            <button onClick={closePanels}>
-              <X className="text-gray-400" />
+        <div className="bg-surface border border-line rounded-xl p-5 shadow-card space-y-4">
+          <div className="flex justify-between items-center border-b border-line pb-3">
+            <div>
+              <h3 className="font-bold text-fg">
+                Inventory History – {historyResource.name}
+              </h3>
+              <p className="text-xs text-muted mt-0.5">Audit log of all stock movements</p>
+            </div>
+            <button
+              onClick={closePanels}
+              className="text-muted hover:text-fg p-1 rounded-lg hover:bg-surface-subtle transition cursor-pointer"
+            >
+              <X size={18} />
             </button>
           </div>
 
           {history.length === 0 ? (
-            <p className="text-gray-400 text-sm">No inventory history found.</p>
+            <p className="text-muted text-sm py-4 text-center">No inventory history found for this resource.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="text-gray-400 border-b border-gray-700">
+                <thead className="bg-surface-subtle border-b border-line text-muted uppercase text-xs font-mono font-semibold">
                   <tr>
-                    <th className="py-3 pr-4">Transaction</th>
-                    <th className="py-3 pr-4">Quantity</th>
-                    <th className="py-3 pr-4">Notes</th>
-                    <th className="py-3">Date</th>
+                    <th className="py-2.5 px-3">Transaction</th>
+                    <th className="py-2.5 px-3">Quantity</th>
+                    <th className="py-2.5 px-3">Notes</th>
+                    <th className="py-2.5 px-3">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-800 text-gray-300">
+                <tbody className="divide-y divide-line text-fg">
                   {history.map((record) => (
-                    <tr key={record.id}>
-                      <td className="py-3 pr-4">{record.transactionType}</td>
-                      <td className="py-3 pr-4">{record.quantity}</td>
-                      <td className="py-3 pr-4">{record.notes}</td>
-                      <td className="py-3">
+                    <tr key={record.id} className="hover:bg-surface-subtle/50 transition">
+                      <td className="py-3 px-3">
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
+                          record.transactionType === "StockIn" || record.transactionType === "Initial"
+                            ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
+                            : "bg-accent/10 border border-accent/30 text-accent"
+                        }`}>
+                          {record.transactionType}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 font-mono font-semibold">{record.quantity}</td>
+                      <td className="py-3 px-3 text-muted text-xs">{record.notes || "—"}</td>
+                      <td className="py-3 px-3 text-muted text-xs font-mono">
                         {new Date(record.createdAt).toLocaleString()}
                       </td>
                     </tr>
@@ -649,30 +706,33 @@ export function ResourcesDashboard() {
 
       {/* Alternative resources panel */}
       {alternativeResource && (
-        <div className="bg-gray-900 border border-gray-700 rounded-xl p-5 space-y-4">
-          <div className="flex justify-between items-center">
+        <div className="bg-surface border border-line rounded-xl p-5 shadow-card space-y-4">
+          <div className="flex justify-between items-center border-b border-line pb-3">
             <div>
-              <h2 className="font-bold text-white">Alternative Resources</h2>
-              <p className="text-xs text-gray-400 mt-1">
-                Alternatives for {alternativeResource.name}
+              <h3 className="font-bold text-fg">Alternative Resources</h3>
+              <p className="text-xs text-muted mt-0.5">
+                Substitutes for <span className="font-semibold text-fg">{alternativeResource.name}</span> in category <span className="font-semibold text-fg">{alternativeResource.category}</span>
               </p>
             </div>
-            <button onClick={closePanels}>
-              <X className="text-gray-400" />
+            <button
+              onClick={closePanels}
+              className="text-muted hover:text-fg p-1 rounded-lg hover:bg-surface-subtle transition cursor-pointer"
+            >
+              <X size={18} />
             </button>
           </div>
 
           {alternatives.length === 0 ? (
-            <p className="text-gray-400 text-sm">
+            <p className="text-muted text-sm py-4 text-center">
               No available alternatives found in this category.
             </p>
           ) : (
             <div className="grid sm:grid-cols-2 gap-3">
               {alternatives.map((resource) => (
-                <div key={resource.id} className="bg-gray-950 border border-gray-800 rounded-lg p-4">
-                  <p className="font-semibold text-white">{resource.name}</p>
-                  <p className="text-sm text-gray-400">{resource.category}</p>
-                  <p className="text-sm text-emerald-400 mt-2">
+                <div key={resource.id} className="bg-surface-subtle border border-line rounded-lg p-4">
+                  <p className="font-semibold text-fg">{resource.name}</p>
+                  <p className="text-xs text-muted mt-0.5">{resource.category}</p>
+                  <p className="text-sm text-emerald-600 dark:text-emerald-400 font-mono font-semibold mt-2">
                     {resource.availableQuantity} {resource.unit} available
                   </p>
                 </div>

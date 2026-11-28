@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { apiClient } from "../api/apiClient";
-import type { AuthResponse, UserSession } from "../types/api";
+import type { AuthResponse, UserSession, RegisterData } from "../types/api";
 
 interface AuthContextType {
     user: UserSession | null;
     isAuthenticated: boolean;
     login: (email: string, password: string) => Promise<void>;
-    quickLogin: (account: "admin" | "manager" | "responder") => Promise<void>;
+    register: (data: RegisterData) => Promise<void>;
     logout: () => void;
     error: string | null;
     loading: boolean;
@@ -61,14 +61,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
-    const quickLogin = async (account: "admin" | "manager" | "responder") => {
-        const credentials = {
-            admin: { email: "admin@crisis.org", password: "Admin@12345!" },
-            manager: { email: "manager@dmc.gov.lk", password: "Manager@12345!" },
-            responder: { email: "responder@redcross.lk", password: "Responder@12345!" },
-        };
-        const cred = credentials[account];
-        await login(cred.email, cred.password);
+
+
+    const register = async (data: RegisterData) => {
+        setError(null);
+        try {
+            const res = await apiClient.post<AuthResponse>("/auth/register", data);
+            saveAuthSession(res.data);
+        } catch (err: any) {
+            const msg = err.response?.data?.message || err.response?.data?.title || "Registration failed. Verify details.";
+            setError(msg);
+            throw new Error(msg);
+        }
     };
 
     const logout = async () => {
@@ -92,7 +96,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 user,
                 isAuthenticated: !!user,
                 login,
-                quickLogin,
+                register,
                 logout,
                 error,
                 loading,
