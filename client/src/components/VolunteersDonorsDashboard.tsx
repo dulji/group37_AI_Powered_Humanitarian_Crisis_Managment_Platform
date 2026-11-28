@@ -118,7 +118,7 @@ export function VolunteersDonorsDashboard() {
 
   useEffect(() => {
     fetchData();
-  }, [subTab]);
+  }, [subTab, user]);
 
   const handleRegisterDonor = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -592,7 +592,7 @@ export function VolunteersDonorsDashboard() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+          className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
         >
           <div className="bg-surface border border-line w-full max-w-lg p-6 sm:p-7 rounded-2xl shadow-2xl space-y-5 text-fg font-ui">
             <div className="flex justify-between items-center pb-4 border-b border-line">
@@ -786,7 +786,7 @@ export function VolunteersDonorsDashboard() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+          className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
         >
           <div className="bg-surface border border-line w-full max-w-md p-6 sm:p-7 rounded-2xl shadow-2xl space-y-5 text-fg font-ui">
             <div className="flex justify-between items-center pb-4 border-b border-line">
@@ -870,7 +870,7 @@ export function VolunteersDonorsDashboard() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+          className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
         >
           <div className="bg-surface border border-line w-full max-w-md p-6 sm:p-7 rounded-2xl shadow-2xl space-y-5 text-fg font-ui">
             <div className="flex justify-between items-center pb-4 border-b border-line">
@@ -953,7 +953,7 @@ export function VolunteersDonorsDashboard() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+          className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
         >
           <div className="bg-surface border border-line w-full max-w-lg p-6 sm:p-7 rounded-2xl shadow-2xl space-y-5 text-fg font-ui">
             <div className="flex justify-between items-center pb-4 border-b border-line">

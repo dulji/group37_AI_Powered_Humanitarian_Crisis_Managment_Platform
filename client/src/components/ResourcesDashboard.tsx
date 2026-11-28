@@ -21,6 +21,7 @@ import {
   type Resource,
   type InventoryRecord,
 } from "../api/resourceService";
+import { UndoToast } from "./UndoToast";
 
 type FormMode = "create" | "edit";
 type StockMode = "stock-in" | "dispatch";
@@ -36,6 +37,9 @@ export function ResourcesDashboard() {
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [undoMessage, setUndoMessage] = useState<string | null>(null);
+  const [undoAction, setUndoAction] = useState<(() => void) | null>(null);
+  const [lastUpdatedId, setLastUpdatedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
   const [showForm, setShowForm] = useState(false);
@@ -81,7 +85,7 @@ export function ResourcesDashboard() {
 
   useEffect(() => {
     loadResources();
-  }, []);
+  }, [user]);
 
   const filteredResources = useMemo(() => {
     const term = search.toLowerCase();
@@ -175,20 +179,71 @@ export function ResourcesDashboard() {
     try {
       const data = {
         quantity: Number(stockForm.quantity),
-        notes: stockForm.notes,
+        notes: stockForm.notes.trim(),
       };
+      const targetId = selectedResource.id;
+      const currentMode = stockMode;
 
-      if (stockMode === "stock-in") {
-        await resourceService.addStock(selectedResource.id, data);
+      let updated: Resource;
+      if (currentMode === "stock-in") {
+        updated = await resourceService.addStock(targetId, data);
       } else {
-        await resourceService.dispatchStock(selectedResource.id, data);
+        updated = await resourceService.dispatchStock(targetId, data);
+      }
+
+      // Immediately update local state with fresh server response
+      setResources((prev) =>
+        prev.map((r) => (r.id === updated.id ? updated : r))
+      );
+      setLastUpdatedId(updated.id);
+      setTimeout(() => setLastUpdatedId((curr) => (curr === updated.id ? null : curr)), 2500);
+
+      // Refresh open panels if they belong to this resource
+      if (historyResource?.id === updated.id) {
+        const freshHistory = await resourceService.getHistory(updated.id);
+        setHistory(freshHistory);
+        setHistoryResource(updated);
+      }
+      if (alternativeResource) {
+        const freshAlts = await resourceService.getAlternatives(alternativeResource.id);
+        setAlternatives(freshAlts);
       }
 
       setShowStockForm(false);
+      setUndoMessage(
+        currentMode === "stock-in"
+          ? `Added ${data.quantity} ${updated.unit} to ${updated.name}. Remaining stock: ${updated.availableQuantity.toLocaleString()}.`
+          : `Dispatched ${data.quantity} ${updated.unit} from ${updated.name}. Remaining stock: ${updated.availableQuantity.toLocaleString()}.`
+      );
+      setUndoAction(() => async () => {
+        try {
+          const reversed =
+            currentMode === "stock-in"
+              ? await resourceService.dispatchStock(targetId, {
+                  quantity: data.quantity,
+                  notes: "Undo stock-in transaction",
+                })
+              : await resourceService.addStock(targetId, {
+                  quantity: data.quantity,
+                  notes: "Undo dispatch transaction",
+                });
+          setResources((prev) =>
+            prev.map((r) => (r.id === reversed.id ? reversed : r))
+          );
+          if (historyResource?.id === reversed.id) {
+            setHistory(await resourceService.getHistory(reversed.id));
+            setHistoryResource(reversed);
+          }
+        } catch {
+          // Ignore undo errors gracefully
+        }
+      });
       await loadResources();
-    } catch (err) {
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { message?: string } }; message?: string };
       setError(
-        err instanceof Error ? err.message : "Stock transaction failed."
+        apiErr?.response?.data?.message ||
+          (err instanceof Error ? err.message : "Stock transaction failed.")
       );
     } finally {
       setSaving(false);
@@ -371,7 +426,7 @@ export function ResourcesDashboard() {
                 <tr>
                   <th className="px-5 py-3.5">{t("colResourceName")}</th>
                   <th className="px-5 py-3.5">{t("colCategory")}</th>
-                  <th className="px-5 py-3.5">Total</th>
+                  <th className="px-5 py-3.5">Total Received</th>
                   <th className="px-5 py-3.5">{t("colAvailableStock")}</th>
                   <th className="px-5 py-3.5">{t("colMinThreshold")}</th>
                   <th className="px-5 py-3.5">{t("status")}</th>
@@ -380,8 +435,19 @@ export function ResourcesDashboard() {
               </thead>
 
               <tbody className="divide-y divide-line">
-                {filteredResources.map((resource) => (
-                  <tr key={resource.id} className="hover:bg-surface-subtle/50 transition">
+                {filteredResources.map((resource) => {
+                  const dispatchedCount = Math.max(0, resource.totalQuantity - resource.availableQuantity);
+                  const isRecentlyUpdated = lastUpdatedId === resource.id;
+
+                  return (
+                  <tr
+                    key={resource.id}
+                    className={`transition-colors duration-500 ${
+                      isRecentlyUpdated
+                        ? "bg-emerald-500/10"
+                        : "hover:bg-surface-subtle/50"
+                    }`}
+                  >
                     <td className="px-5 py-4">
                       <div className="font-semibold text-fg">{resource.name}</div>
                       <div className="text-xs text-muted font-mono mt-0.5">
@@ -396,8 +462,15 @@ export function ResourcesDashboard() {
                     <td className="px-5 py-4 font-mono text-muted">
                       {resource.totalQuantity.toLocaleString()}
                     </td>
-                    <td className="px-5 py-4 font-mono font-bold text-fg">
-                      {resource.availableQuantity.toLocaleString()}
+                    <td className="px-5 py-4 font-mono">
+                      <div className="font-bold text-fg">
+                        {resource.availableQuantity.toLocaleString()}
+                      </div>
+                      {dispatchedCount > 0 && (
+                        <div className="text-[11px] text-muted mt-0.5">
+                          {dispatchedCount.toLocaleString()} dispatched
+                        </div>
+                      )}
                     </td>
                     <td className="px-5 py-4 font-mono text-muted">
                       {resource.minimumStockLevel.toLocaleString()}
@@ -472,7 +545,8 @@ export function ResourcesDashboard() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -494,7 +568,7 @@ export function ResourcesDashboard() {
 
       {/* Create / Edit form */}
       {showForm && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 !mt-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={saveResource}
             className="bg-surface border border-line rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4"
@@ -578,7 +652,7 @@ export function ResourcesDashboard() {
 
       {/* Stock-in / Dispatch form */}
       {showStockForm && selectedResource && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 !mt-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={submitStockTransaction}
             className="bg-surface border border-line rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4"
@@ -683,7 +757,7 @@ export function ResourcesDashboard() {
                     <tr key={record.id} className="hover:bg-surface-subtle/50 transition">
                       <td className="py-3 px-3">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                          record.transactionType === "StockIn" || record.transactionType === "Initial"
+                          record.transactionType === "IN" || record.transactionType === "StockIn" || record.transactionType === "Initial"
                             ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
                             : "bg-accent/10 border border-accent/30 text-accent"
                         }`}>
@@ -740,6 +814,17 @@ export function ResourcesDashboard() {
             </div>
           )}
         </div>
+      )}
+
+      {/* Bottom-Right Undo Toast */}
+      {undoMessage && (
+        <UndoToast
+          message={undoMessage}
+          onUndo={() => {
+            if (undoAction) undoAction();
+          }}
+          onDismiss={() => setUndoMessage(null)}
+        />
       )}
     </div>
   );

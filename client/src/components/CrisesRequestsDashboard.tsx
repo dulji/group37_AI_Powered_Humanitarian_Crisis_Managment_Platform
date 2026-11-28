@@ -150,7 +150,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
                 newMap[r.id] = translated[i] || r.description;
             });
             setTranslatedReqsMap(newMap);
-        }).catch(() => {});
+        }).catch(() => { });
 
         return () => { isMounted = false; };
     }, [requests, language]);
@@ -263,8 +263,8 @@ export const CrisesRequestsDashboard: React.FC = () => {
                             type="button"
                             onClick={() => setSubTab("triage")}
                             className={`px-3 py-1.5 rounded-md transition flex items-center gap-1.5 ${subTab === "triage"
-                                    ? "bg-surface text-fg shadow-xs font-bold"
-                                    : "text-muted hover:text-fg"
+                                ? "bg-surface text-fg shadow-xs font-bold"
+                                : "text-muted hover:text-fg"
                                 }`}
                         >
                             <LifeBuoy className="h-3.5 w-3.5" />
@@ -274,8 +274,8 @@ export const CrisesRequestsDashboard: React.FC = () => {
                             type="button"
                             onClick={() => setSubTab("crises")}
                             className={`px-3 py-1.5 rounded-md transition flex items-center gap-1.5 ${subTab === "crises"
-                                    ? "bg-surface text-fg shadow-xs font-bold"
-                                    : "text-muted hover:text-fg"
+                                ? "bg-surface text-fg shadow-xs font-bold"
+                                : "text-muted hover:text-fg"
                                 }`}
                         >
                             <Flame className="h-3.5 w-3.5" />
@@ -343,8 +343,8 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                     type="button"
                                     onClick={() => setSelectedUrgency(urg)}
                                     className={`px-3 py-1 text-xs font-semibold rounded-lg border transition ${selectedUrgency === urg
-                                            ? "bg-fg text-bg border-fg shadow-xs"
-                                            : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
+                                        ? "bg-fg text-bg border-fg shadow-xs"
+                                        : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
                                         }`}
                                 >
                                     {urg === "ALL" ? t("all") : t("urgency" + urg, urg)}
@@ -383,22 +383,17 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                 return (
                                     <div
                                         key={req.id}
-                                        className={`bg-surface border rounded-xl p-5 sm:p-6 shadow-card hover:shadow-md transition flex flex-col justify-between ${isImmediate
-                                                ? "border-amber-600/40 border-l-4 border-l-amber-600"
-                                                : isHigh
-                                                    ? "border-orange-500/30 border-l-4 border-l-orange-500"
-                                                    : "border-line border-l-4 border-l-slate-400"
-                                            }`}
+                                        className="bg-surface border border-accent rounded-xl p-5 sm:p-6 shadow-card hover:shadow-md transition flex flex-col justify-between"
                                     >
                                         <div>
                                             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                                 <div className="flex items-center gap-2">
                                                     <span
                                                         className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${isImmediate
-                                                                ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
-                                                                : isHigh
-                                                                    ? "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20"
-                                                                    : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-line"
+                                                            ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
+                                                            : isHigh
+                                                                ? "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20"
+                                                                : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-line"
                                                             }`}
                                                     >
                                                         {t("urgency" + req.urgency, req.urgency.toUpperCase())}
@@ -539,7 +534,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
                 <div
                     role="dialog"
                     aria-modal="true"
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+                    className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
                 >
                     <div className="bg-surface border border-line w-full max-w-lg p-6 sm:p-7 rounded-2xl shadow-2xl space-y-5 text-fg font-ui">
                         <div className="flex justify-between items-center pb-4 border-b border-line">

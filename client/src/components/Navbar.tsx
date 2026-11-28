@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { ShieldAlert, LogOut, LogIn, Languages, Sun, Moon, User } from "lucide-react";
@@ -7,24 +7,34 @@ interface NavbarProps {
   onOpenLogin: () => void;
 }
 
+const THEME_STORAGE_KEY = "crisissync_theme";
+
+function getInitialTheme(): boolean {
+  if (typeof window === "undefined") return false;
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === "dark") return true;
+  if (saved === "light") return false;
+  const attr = document.documentElement.getAttribute("data-theme");
+  if (attr === "dark") return true;
+  if (attr === "light") return false;
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+}
+
 export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
   const { user, isAuthenticated, logout } = useAuth();
   const { language, setLanguage, t } = useLanguage();
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      return document.documentElement.getAttribute("data-theme") === "dark";
-    }
-    return false;
-  });
+  const [isDark, setIsDark] = useState<boolean>(getInitialTheme);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const theme = isDark ? "dark" : "light";
+    root.setAttribute("data-theme", theme);
+    root.classList.toggle("dark", isDark);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [isDark]);
 
   const toggleTheme = () => {
-    const nextDark = !isDark;
-    setIsDark(nextDark);
-    if (nextDark) {
-      document.documentElement.setAttribute("data-theme", "dark");
-    } else {
-      document.documentElement.setAttribute("data-theme", "light");
-    }
+    setIsDark((prev) => !prev);
   };
 
   return (
