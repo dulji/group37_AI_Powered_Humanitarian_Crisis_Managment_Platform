@@ -172,7 +172,17 @@ export const CrisesRequestsDashboard: React.FC = () => {
     const [undoMessage, setUndoMessage] = useState<string | null>(null);
     const [undoAction, setUndoAction] = useState<(() => void) | null>(null);
 
+    const canViewTriageQueue =
+        user?.role === "SuperAdmin" ||
+        user?.role === "CrisisManager" ||
+        user?.role === "FieldResponder" ||
+        user?.role === "ShelterManager";
+
     const fetchRequests = async () => {
+        if (!canViewTriageQueue) {
+            setLoading(false);
+            return;
+        }
         setLoading(true);
         setError(null);
         try {
@@ -189,7 +199,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
 
     useEffect(() => {
         fetchRequests();
-    }, []);
+    }, [user]);
 
     const handleCreateRequest = async (e: React.FormEvent) => {
         e.preventDefault();

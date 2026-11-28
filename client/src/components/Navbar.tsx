@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { ShieldAlert, LogOut, LogIn, Languages, Sun, Moon, User } from "lucide-react";
+import { LogOut, LogIn, Languages, Sun, Moon, User } from "lucide-react";
 
 interface NavbarProps {
   onOpenLogin: () => void;
@@ -41,17 +41,33 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
     <header className="bg-surface border-b border-line sticky top-0 z-40 text-fg shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[60px] flex flex-wrap items-center justify-between gap-4 py-2">
         {/* Brand / Logo */}
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 bg-accent/10 border border-accent/20 rounded-lg flex items-center justify-center shrink-0 text-accent">
-            <ShieldAlert className="h-5 w-5" />
-          </div>
+        <div className="flex items-center gap-2.5">
+          <svg
+            viewBox="0 0 24 24"
+            className="h-12 w-12 shrink-0 text-accent"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M12 8v8M8 12h8"
+              stroke="#FFFFFF"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+          </svg>
           <div>
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-xl tracking-tight text-fg">
-                CrisisSync
-              </span>
-              <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md border border-line bg-surface-subtle text-muted">
-                Group 37
+                Saven
               </span>
             </div>
             <p className="text-xs text-muted hidden sm:block">
@@ -124,7 +140,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
               <button
                 type="button"
                 onClick={logout}
-                title="Sign out of CrisisSync"
+                title="Sign out of Saven"
                 className="h-9 px-3 bg-surface border border-line rounded-lg text-fg hover:bg-surface-subtle flex items-center gap-1.5 text-xs font-semibold shadow-xs transition cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5 text-muted" />

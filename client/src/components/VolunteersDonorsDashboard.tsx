@@ -23,9 +23,14 @@ import {
   Users,
 } from "lucide-react";
 import { UndoToast } from "./UndoToast";
+import { AccessNotice } from "./AccessNotice";
 
-export function VolunteersDonorsDashboard() {
-  const { user } = useAuth();
+interface VolunteersDonorsDashboardProps {
+  onOpenLogin?: () => void;
+}
+
+export function VolunteersDonorsDashboard({ onOpenLogin }: VolunteersDonorsDashboardProps) {
+  const { user, isAuthenticated } = useAuth();
   const { t } = useLanguage();
   const canManageFinancials = user?.role === "SuperAdmin" || user?.role === "CrisisManager";
   const canManageVolunteers =
@@ -90,27 +95,42 @@ export function VolunteersDonorsDashboard() {
     setError(null);
     try {
       if (subTab === "donations") {
-        const [cRes, dRes, donorsRes] = await Promise.all([
-          apiClient.get<Campaign[]>("/campaigns"),
-          apiClient.get<Donation[]>("/donations"),
-          apiClient.get<Donor[]>("/donors"),
-        ]);
+        // Campaigns are public for all roles
+        const cRes = await apiClient.get<Campaign[]>("/campaigns");
         setCampaigns(cRes.data);
-        setDonations(dRes.data);
-        setDonors(donorsRes.data);
-
         if (cRes.data.length > 0 && !newDonation.campaignId) {
           setNewDonation((prev) => ({ ...prev, campaignId: cRes.data[0].id }));
         }
-        if (donorsRes.data.length > 0 && !newDonation.donorId) {
-          setNewDonation((prev) => ({ ...prev, donorId: donorsRes.data[0].id }));
+
+        // Donations & Donors ledgers are restricted to SuperAdmin and CrisisManager
+        if (canManageFinancials) {
+          const [dRes, donorsRes] = await Promise.all([
+            apiClient.get<Donation[]>("/donations"),
+            apiClient.get<Donor[]>("/donors"),
+          ]);
+          setDonations(dRes.data);
+          setDonors(donorsRes.data);
+          if (donorsRes.data.length > 0 && !newDonation.donorId) {
+            setNewDonation((prev) => ({ ...prev, donorId: donorsRes.data[0].id }));
+          }
+        } else {
+          setDonations([]);
+          setDonors([]);
         }
       } else {
-        const vRes = await apiClient.get<Volunteer[]>("/volunteers");
-        setVolunteers(vRes.data);
+        // Volunteer Roster is restricted to SuperAdmin, CrisisManager, and FieldResponder
+        if (canManageVolunteers) {
+          const vRes = await apiClient.get<Volunteer[]>("/volunteers");
+          setVolunteers(vRes.data);
+        } else {
+          setVolunteers([]);
+        }
       }
-    } catch {
-      setError(t("errServerUnreachable"));
+    } catch (err: unknown) {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status !== 401 && status !== 403) {
+        setError(t("errServerUnreachable"));
+      }
     } finally {
       setLoading(false);
     }
@@ -311,7 +331,9 @@ export function VolunteersDonorsDashboard() {
             <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
               <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiCapitalRaised")}</span>
               <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
-                LKR {totalDonationAmount.toLocaleString()}
+                {canManageFinancials
+                  ? `LKR ${totalDonationAmount.toLocaleString()}`
+                  : t("accessRestrictedValue")}
               </div>
               <p className="text-xs text-muted mt-1">{t("directPublicAid")}</p>
             </div>
@@ -319,7 +341,7 @@ export function VolunteersDonorsDashboard() {
             <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
               <span className="text-xs font-bold text-muted uppercase tracking-wider">{t("kpiAmlFlagged")}</span>
               <div className="text-3xl font-extrabold text-fg mt-2 font-mono">
-                {flaggedCount}
+                {canManageFinancials ? flaggedCount : t("accessRestrictedValue")}
               </div>
               <p className="text-xs text-muted mt-1">{t("highValueContribs")}</p>
             </div>
@@ -407,6 +429,16 @@ export function VolunteersDonorsDashboard() {
           </div>
 
           {/* Donations Ledger Table */}
+          {!canManageFinancials ? (
+            <AccessNotice
+              compact
+              title={t("accessLedgerRestrictedTitle")}
+              description={t("accessLedgerRestrictedDesc")}
+              currentRole={user?.role}
+              isAuthenticated={isAuthenticated}
+              onOpenLogin={onOpenLogin}
+            />
+          ) : (
           <div className="border border-line rounded-xl bg-surface overflow-hidden shadow-card">
             <div className="px-5 py-3 border-b border-line bg-surface-subtle/50 flex justify-between items-center">
               <div>
@@ -474,12 +506,23 @@ export function VolunteersDonorsDashboard() {
               </div>
             )}
           </div>
+          )}
         </div>
       )}
 
       {/* SUB-TAB 2: VOLUNTEER ROSTER */}
       {subTab === "volunteers" && (
         <div className="space-y-6">
+          {!canManageVolunteers ? (
+            <AccessNotice
+              title={t("accessRosterRestrictedTitle")}
+              description={t("accessRosterRestrictedDesc")}
+              currentRole={user?.role}
+              isAuthenticated={isAuthenticated}
+              onOpenLogin={onOpenLogin}
+            />
+          ) : (
+          <>
           {/* KPI Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
@@ -584,6 +627,8 @@ export function VolunteersDonorsDashboard() {
               </div>
             )}
           </div>
+          </>
+          )}
         </div>
       )}
 

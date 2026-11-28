@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { apiClient } from "./api/apiClient";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { LanguageProvider, useLanguage } from "./context/LanguageContext";
 import { Navbar } from "./components/Navbar";
 import { StatusStrip } from "./components/StatusStrip";
@@ -22,13 +22,17 @@ import {
 } from "lucide-react";
 
 export function MainApp() {
+  const { user } = useAuth();
   const { t } = useLanguage();
+  const isSuperAdmin = user?.role === "SuperAdmin";
   const [activeTab, setActiveTab] = useState<string>("organisations");
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [aiMode, setAiMode] = useState<"Gemini" | "Standard">("Standard");
   const [isOnline, setIsOnline] = useState<boolean>(true);
 
   useEffect(() => {
+    if (!isSuperAdmin) return;
+
     const checkStatus = () => {
       apiClient
         .get("/system/status")
@@ -45,13 +49,15 @@ export function MainApp() {
     checkStatus();
     const interval = setInterval(checkStatus, 10000);
     return () => clearInterval(interval);
-  }, []);
+  }, [isSuperAdmin]);
 
   return (
     <div className="min-h-screen bg-bg text-fg flex flex-col font-ui antialiased">
       <Navbar onOpenLogin={() => setIsLoginModalOpen(true)} />
 
-      <StatusStrip online={isOnline} outboxPendingCount={0} aiMode={aiMode} />
+      {isSuperAdmin && (
+        <StatusStrip online={isOnline} outboxPendingCount={0} aiMode={aiMode} />
+      )}
 
       <nav aria-label="Modules" className="border-b border-line bg-surface shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-1.5 sm:gap-2 overflow-x-auto py-2">
@@ -141,9 +147,13 @@ export function MainApp() {
         {activeTab === "organisations" && <OrganisationsDashboard />}
         {activeTab === "crises" && <CrisesRequestsDashboard />}
         {activeTab === "shelters" && <SheltersDashboard />}
-        {activeTab === "resources" && <ResourcesDashboard />}
+        {activeTab === "resources" && (
+          <ResourcesDashboard onOpenLogin={() => setIsLoginModalOpen(true)} />
+        )}
         {activeTab === "citizens" && <CitizenPortalDashboard />}
-        {activeTab === "volunteers" && <VolunteersDonorsDashboard />}
+        {activeTab === "volunteers" && (
+          <VolunteersDonorsDashboard onOpenLogin={() => setIsLoginModalOpen(true)} />
+        )}
       </main>
 
       <AuthModal

@@ -508,13 +508,7 @@ export const CitizenPortalDashboard: React.FC = () => {
                 return (
                   <div
                     key={alert.id}
-                    className={`bg-surface border rounded-xl p-5 sm:p-6 shadow-card hover:shadow-md transition flex flex-col justify-between ${
-                      isCrit
-                        ? "border-amber-600/40 border-l-4 border-l-amber-600"
-                        : isWarn
-                        ? "border-orange-500/30 border-l-4 border-l-orange-500"
-                        : "border-line border-l-4 border-l-slate-400"
-                    }`}
+                    className="bg-surface border border-accent rounded-xl p-5 sm:p-6 shadow-card hover:shadow-md transition flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">

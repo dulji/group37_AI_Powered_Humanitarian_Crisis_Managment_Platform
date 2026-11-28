@@ -22,13 +22,21 @@ import {
   type InventoryRecord,
 } from "../api/resourceService";
 import { UndoToast } from "./UndoToast";
+import { AccessNotice } from "./AccessNotice";
 
 type FormMode = "create" | "edit";
 type StockMode = "stock-in" | "dispatch";
 
-export function ResourcesDashboard() {
-  const { user } = useAuth();
+interface ResourcesDashboardProps {
+  onOpenLogin?: () => void;
+}
+
+export function ResourcesDashboard({ onOpenLogin }: ResourcesDashboardProps) {
+  const { user, isAuthenticated } = useAuth();
   const { t } = useLanguage();
+  const canViewResources =
+    isAuthenticated &&
+    user?.role !== "Citizen";
   const canManageResources =
     user?.role === "SuperAdmin" ||
     user?.role === "CrisisManager" ||
@@ -72,12 +80,26 @@ export function ResourcesDashboard() {
   });
 
   const loadResources = async () => {
+    if (!canViewResources) {
+      setResources([]);
+      setError("");
+      setLoading(false);
+      return;
+    }
+
     try {
+      setLoading(true);
       setError("");
       const data = await resourceService.getAll();
       setResources(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to load resources.");
+    } catch (err: unknown) {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 401 || status === 403) {
+        setResources([]);
+        setError("");
+      } else {
+        setError(err instanceof Error ? err.message : "Unable to load resources.");
+      }
     } finally {
       setLoading(false);
     }
@@ -85,7 +107,7 @@ export function ResourcesDashboard() {
 
   useEffect(() => {
     loadResources();
-  }, [user]);
+  }, [user, isAuthenticated]);
 
   const filteredResources = useMemo(() => {
     const term = search.toLowerCase();
@@ -335,6 +357,25 @@ export function ResourcesDashboard() {
         </div>
       )}
 
+      {/* Role / Auth Gate for Unauthorized Users */}
+      {!canViewResources ? (
+        <AccessNotice
+          title={
+            isAuthenticated
+              ? t("accessInventoryRestrictedTitle")
+              : t("accessInventorySignInTitle")
+          }
+          description={
+            isAuthenticated
+              ? t("accessInventoryRestrictedDesc")
+              : t("accessInventorySignInDesc")
+          }
+          currentRole={user?.role}
+          isAuthenticated={isAuthenticated}
+          onOpenLogin={onOpenLogin}
+        />
+      ) : (
+      <>
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
         <div className="bg-surface border border-line rounded-xl p-5 shadow-card hover:border-line-strong transition">
@@ -814,6 +855,8 @@ export function ResourcesDashboard() {
             </div>
           )}
         </div>
+      )}
+      </>
       )}
 
       {/* Bottom-Right Undo Toast */}

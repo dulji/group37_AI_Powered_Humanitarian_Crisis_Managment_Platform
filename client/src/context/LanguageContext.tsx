@@ -11,7 +11,7 @@ export interface LanguageContextType {
 const translations: Record<Language, Record<string, string>> = {
   en: {
     // Navbar & Global Brand
-    brandTitle: "CrisisSync",
+    brandTitle: "Saven",
     brandSubtitle: "Humanitarian Crisis Management Platform",
     groupBadge: "Group 37",
     logIn: "Sign In",
@@ -223,6 +223,21 @@ const translations: Record<Language, Record<string, string>> = {
     btnHistory: "History",
     btnAlternatives: "Alternatives",
 
+    // Access Control Notices
+    accessSignedInAs: "You are signed in as",
+    accessNotSignedIn: "You are not currently signed in",
+    accessRequiredRoles: "Authorized Roles",
+    accessSignInBtn: "Sign In with Authorized Account",
+    accessInventorySignInTitle: "Sign-In Required for Emergency Inventory",
+    accessInventorySignInDesc: "Warehouse stockpile records and logistics dispatch controls are reserved for authenticated humanitarian personnel. Please sign in with an authorized account to view or manage emergency inventory.",
+    accessInventoryRestrictedTitle: "Restricted Module — Relief Operations Personnel Only",
+    accessInventoryRestrictedDesc: "Emergency warehouse inventory and stock dispatching are reserved for accredited relief coordinators and logistics personnel. If you require emergency aid, please use the Crises & Requests or Citizen Portal tabs.",
+    accessLedgerRestrictedTitle: "Compliance Ledger Restricted to Financial Coordinators",
+    accessLedgerRestrictedDesc: "To safeguard donor privacy and anti-money laundering (AML) oversight, individual donation records are accessible only to authorized financial coordinators. Active public relief appeals remain visible above.",
+    accessRosterRestrictedTitle: "Volunteer Roster Restricted to Field Coordinators",
+    accessRosterRestrictedDesc: "The Emergency Field Responder Roster contains private volunteer phone numbers and live GPS coordinates, and is restricted to authorized coordination personnel.",
+    accessRestrictedValue: "Restricted",
+
     // Shelters Dashboard
     kpiTotalShelters: "Total Shelters",
     kpiTotalSheltersDesc: "Accredited safe havens in registry",
@@ -244,7 +259,9 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Organisations Dashboard
     kpiTotalAgencies: "Total Agencies",
+    kpiTotalAgenciesDesc: "Accredited partners in directory",
     kpiOperationalDeployments: "Operational Deployments",
+    kpiOperationalDeploymentsDesc: "Operating in response sectors",
     kpiAccessLevel: "Access Level",
     registerOrganisation: "Register Organisation",
 
@@ -259,7 +276,7 @@ const translations: Record<Language, Record<string, string>> = {
     kpiDispatchedOps: "Dispatched Operations",
 
     // Auth Modal
-    authSignInTitle: "Sign in to CrisisSync",
+    authSignInTitle: "Sign in to Saven",
     authRegisterTitle: "Register New Account",
     authEmail: "Email Address",
     authPassword: "Password",
@@ -293,7 +310,7 @@ const translations: Record<Language, Record<string, string>> = {
 
   si: {
     // Navbar & Global Brand
-    brandTitle: "CrisisSync",
+    brandTitle: "Saven",
     brandSubtitle: "මානුෂීය ආපදා කළමනාකරණ පද්ධතිය",
     groupBadge: "කණ්ඩායම 37",
     logIn: "පිවිසෙන්න",
@@ -505,6 +522,21 @@ const translations: Record<Language, Record<string, string>> = {
     btnHistory: "ඉතිහාසය",
     btnAlternatives: "විකල්ප",
 
+    // Access Control Notices
+    accessSignedInAs: "ඔබ පිවිස ඇත්තේ",
+    accessNotSignedIn: "ඔබ තවම ගිණුමකට පිවිසී නැත",
+    accessRequiredRoles: "අවසර ලත් කාර්යභාරයන්",
+    accessSignInBtn: "අවසර ලත් ගිණුමකින් පිවිසෙන්න",
+    accessInventorySignInTitle: "හදිසි සම්පත් තොග බැලීමට පිවිසීම අවශ්‍යයි",
+    accessInventorySignInDesc: "ගබඩා තොග වාර්තා සහ බෙදාහැරීම් පාලනය අවසර ලත් සහන සේවා නිලධාරීන් සඳහා පමණක් සීමා වේ. කරුණාකර අවසර ලත් ගිණුමකින් පිවිසෙන්න.",
+    accessInventoryRestrictedTitle: "සීමිත ප්‍රවේශය — සහන මෙහෙයුම් නිලධාරීන්ට පමණි",
+    accessInventoryRestrictedDesc: "හදිසි ගබඩා තොග කළමනාකරණය අනුමත සහන සම්බන්ධීකාරකවරුන් සහ සැපයුම් නිලධාරීන් සඳහා පමණක් සීමා වේ. හදිසි ආධාර අවශ්‍ය නම් කරුණාකර 'ආපදා සහ ඉල්ලීම්' හෝ 'පුරවැසි ද්වාරය' භාවිත කරන්න.",
+    accessLedgerRestrictedTitle: "පරිත්‍යාග නිරීක්ෂණ ලෙජරය සීමිතයි",
+    accessLedgerRestrictedDesc: "දායකයින්ගේ පෞද්ගලිකත්වය සහ AML නිරීක්ෂණය ආරක්ෂා කිරීම සඳහා පරිත්‍යාග වාර්තා අවසර ලත් මූල්‍ය සම්බන්ධීකාරකවරුන් සඳහා පමණක් සීමා වේ.",
+    accessRosterRestrictedTitle: "ස්වේච්ඡා නාමාවලිය ක්ෂේත්‍ර සම්බන්ධීකාරකවරුන්ට පමණි",
+    accessRosterRestrictedDesc: "හදිසි ක්ෂේත්‍ර ප්‍රතිචාරක නාමාවලියෙහි පෞද්ගලික දුරකථන අංක සහ GPS ඛණ්ඩාංක අඩංගු බැවින් එය අවසර ලත් නිලධාරීන් සඳහා පමණක් සීමා වේ.",
+    accessRestrictedValue: "සීමිතයි",
+
     // Shelters Dashboard
     kpiTotalShelters: "මුළු නවාතැන් මධ්‍යස්ථාන",
     kpiTotalSheltersDesc: "ලියාපදිංචි ආරක්ෂිත ස්ථාන",
@@ -526,7 +558,9 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Organisations Dashboard
     kpiTotalAgencies: "සමස්ත නියෝජිතායතන",
+    kpiTotalAgenciesDesc: "නාමාවලියෙහි ලියාපදිංචි හවුල්කරුවන්",
     kpiOperationalDeployments: "ක්‍රියාත්මක ක්ෂේත්‍ර කණ්ඩායම්",
+    kpiOperationalDeploymentsDesc: "ආපදා කලාප තුළ ක්‍රියාත්මක වේ",
     kpiAccessLevel: "ප්‍රවේශ මට්ටම",
     registerOrganisation: "සංවිධානයක් ලියාපදිංචි කරන්න",
 
@@ -541,7 +575,7 @@ const translations: Record<Language, Record<string, string>> = {
     kpiDispatchedOps: "ක්ෂේත්‍රයට යොමු කළ මෙහෙයුම්",
 
     // Auth Modal
-    authSignInTitle: "CrisisSync වෙත පිවිසෙන්න",
+    authSignInTitle: "Saven වෙත පිවිසෙන්න",
     authRegisterTitle: "නව ගිණුමක් ලියාපදිංචි කරන්න",
     authEmail: "විද්‍යුත් තැපෑල (Email)",
     authPassword: "මුරපදය (Password)",
@@ -575,7 +609,7 @@ const translations: Record<Language, Record<string, string>> = {
 
   ta: {
     // Navbar & Global Brand
-    brandTitle: "CrisisSync",
+    brandTitle: "Saven",
     brandSubtitle: "மனிதாபிமான பேரழிவு மேலாண்மை தளம்",
     groupBadge: "குழு 37",
     logIn: "உள்நுழையவும்",
@@ -787,6 +821,21 @@ const translations: Record<Language, Record<string, string>> = {
     btnHistory: "வரலாறு",
     btnAlternatives: "மாற்றுகள்",
 
+    // Access Control Notices
+    accessSignedInAs: "நீங்கள் உள்நுழைந்துள்ள கணக்கு:",
+    accessNotSignedIn: "நீங்கள் தற்போது உள்நுழையவில்லை",
+    accessRequiredRoles: "அங்கீகரிக்கப்பட்ட பங்குகள்",
+    accessSignInBtn: "அங்கீகரிக்கப்பட்ட கணக்கில் உள்நுழைக",
+    accessInventorySignInTitle: "அவசர கையிருப்பைக் காண உள்நுழைவு தேவை",
+    accessInventorySignInDesc: "கிடங்கு கையிருப்பு பதிவுகள் மற்றும் விநியோகக் கட்டுப்பாடுகள் அங்கீகரிக்கப்பட்ட நிவாரணப் பணியாளர்களுக்கு மட்டுமே ஒதுக்கப்பட்டுள்ளன.",
+    accessInventoryRestrictedTitle: "கட்டுப்படுத்தப்பட்ட அணுகல் — நிவாரணப் பணியாளர்களுக்கு மட்டும்",
+    accessInventoryRestrictedDesc: "அவசர கிடங்கு கையிருப்பு மேலாண்மை அங்கீகரிக்கப்பட்ட ஒருங்கிணைப்பாளர்களுக்கு மட்டுமே. அவசர உதவிக்கு 'பேரழிவுகள் & கோரிக்கைகள்' அல்லது 'குடிமக்கள் போர்டல்' பகுதியைப் பயன்படுத்தவும்.",
+    accessLedgerRestrictedTitle: "நன்கொடை லெட்ஜர் அணுகல் கட்டுப்படுத்தப்பட்டுள்ளது",
+    accessLedgerRestrictedDesc: "நன்கொடையாளர் தனியுரிமை மற்றும் AML கண்காணிப்பைப் பாதுகாக்க, நன்கொடை பதிவுகள் அங்கீகரிக்கப்பட்ட நிதி ஒருங்கிணைப்பாளர்களுக்கு மட்டுமே அணுகக்கூடியவை.",
+    accessRosterRestrictedTitle: "தன்னார்வலர் பட்டியல் ஒருங்கிணைப்பாளர்களுக்கு மட்டும்",
+    accessRosterRestrictedDesc: "தன்னார்வலர் பட்டியலில் தனிப்பட்ட தொலைபேசி எண்கள் மற்றும் GPS இருப்பிடங்கள் உள்ளதால், அங்கீகரிக்கப்பட்ட பணியாளர்களுக்கு மட்டுமே அணுகல் அனுமதிக்கப்படுகிறது.",
+    accessRestrictedValue: "கட்டுப்படுத்தப்பட்டது",
+
     // Shelters Dashboard
     kpiTotalShelters: "மொத்த தங்குமிடங்கள்",
     kpiTotalSheltersDesc: "அங்கீகரிக்கப்பட்ட பாதுகாப்பு முகாம்கள்",
@@ -808,7 +857,9 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Organisations Dashboard
     kpiTotalAgencies: "மொத்த முகவர் நிலையங்கள்",
+    kpiTotalAgenciesDesc: "அங்கீகரிக்கப்பட்ட கூட்டாளர்கள்",
     kpiOperationalDeployments: "கள செயல்பாட்டுக் குழுக்கள்",
+    kpiOperationalDeploymentsDesc: "நிவாரணப் பகுதிகளில் செயல்படுகின்றன",
     kpiAccessLevel: "அணுகல் நிலை",
     registerOrganisation: "அமைப்பை பதிவு செய்யவும்",
 
@@ -823,7 +874,7 @@ const translations: Record<Language, Record<string, string>> = {
     kpiDispatchedOps: "களத்தில் அனுப்பப்பட்ட பணிகள்",
 
     // Auth Modal
-    authSignInTitle: "CrisisSync இல் உள்நுழையவும்",
+    authSignInTitle: "Saven இல் உள்நுழையவும்",
     authRegisterTitle: "புதிய கணக்கை பதிவு செய்யவும்",
     authEmail: "மின்னஞ்சல் முகவரி",
     authPassword: "கடவுச்சொல்",
