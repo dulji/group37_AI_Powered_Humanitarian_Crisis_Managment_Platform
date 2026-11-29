@@ -22,6 +22,7 @@ import {
     ChevronRight,
 } from "lucide-react";
 import { UndoToast } from "./UndoToast";
+import { LocationPicker } from "./LocationPicker";
 
 // Authentic active crises for incident command routing
 const INITIAL_CRISES: CrisisEvent[] = [
@@ -164,6 +165,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
         category: "Evacuation",
         urgency: "Immediate",
         description: "",
+        address: "",
         latitude: 6.9421,
         longitude: 79.8872,
     });
@@ -231,6 +233,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
                 category: "Evacuation",
                 urgency: "Immediate",
                 description: "",
+                address: "",
                 latitude: 6.9421,
                 longitude: 79.8872,
             });
@@ -429,9 +432,12 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                             </p>
 
                                             <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-muted">
-                                                <div className="flex items-center gap-1 font-mono">
-                                                    <MapPin className="h-3.5 w-3.5 text-accent" />
-                                                    <span>{req.latitude.toFixed(4)}, {req.longitude.toFixed(4)}</span>
+                                                <div className="flex items-center gap-1">
+                                                    <MapPin className="h-3.5 w-3.5 text-accent shrink-0" />
+                                                    {req.address && (
+                                                        <span className="font-semibold text-fg mr-1">{req.address} ·</span>
+                                                    )}
+                                                    <span className="font-mono">{req.latitude.toFixed(4)}, {req.longitude.toFixed(4)}</span>
                                                 </div>
                                                 <div className="flex items-center gap-1">
                                                     <Clock className="h-3.5 w-3.5" />
@@ -634,36 +640,15 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                         />
                                     </div>
 
-                                    <div className="grid grid-cols-2 gap-3.5">
-                                        <div>
-                                            <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                                                {t("labelLatitude")}
-                                            </label>
-                                            <input
-                                                type="number"
-                                                step="0.0001"
-                                                value={newRequest.latitude}
-                                                onChange={(e) =>
-                                                    setNewRequest({ ...newRequest, latitude: parseFloat(e.target.value) || 0 })
-                                                }
-                                                className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                                                {t("labelLongitude")}
-                                            </label>
-                                            <input
-                                                type="number"
-                                                step="0.0001"
-                                                value={newRequest.longitude}
-                                                onChange={(e) =>
-                                                    setNewRequest({ ...newRequest, longitude: parseFloat(e.target.value) || 0 })
-                                                }
-                                                className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
-                                            />
-                                        </div>
-                                    </div>
+                                    <LocationPicker
+                                        address={newRequest.address || ""}
+                                        onAddressChange={(address) => setNewRequest({ ...newRequest, address })}
+                                        latitude={newRequest.latitude}
+                                        longitude={newRequest.longitude}
+                                        onCoordinatesChange={(latitude, longitude) =>
+                                            setNewRequest({ ...newRequest, latitude, longitude })
+                                        }
+                                    />
                                 </>
                             ) : (
                                 /* STEP 2: REVIEW */
@@ -678,8 +663,14 @@ export const CrisesRequestsDashboard: React.FC = () => {
                                             </span>
                                         </div>
                                         <p className="text-sm text-fg leading-relaxed mt-1">{newRequest.description}</p>
-                                        <p className="text-xs text-muted font-mono pt-1">
-                                            {t("labelLatitude")}: {newRequest.latitude}, {t("labelLongitude")}: {newRequest.longitude}
+                                        {newRequest.address && (
+                                            <p className="text-xs text-fg font-semibold pt-1 flex items-center gap-1">
+                                                <MapPin className="h-3.5 w-3.5 text-accent shrink-0" />
+                                                <span>{newRequest.address}</span>
+                                            </p>
+                                        )}
+                                        <p className="text-xs text-muted font-mono pt-0.5">
+                                            {t("labelLatitude")}: {newRequest.latitude.toFixed(4)}, {t("labelLongitude")}: {newRequest.longitude.toFixed(4)}
                                         </p>
                                     </div>
                                     <div className="p-3 bg-accent/10 border border-accent/20 rounded-lg text-xs font-medium text-accent flex items-center gap-2">

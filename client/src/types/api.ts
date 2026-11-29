@@ -265,6 +265,7 @@ export interface AssistanceRequest {
     category: string; // "Evacuation", "Medical", "FoodWater", "SearchRescue", "Shelter"
     urgency: string; // "Immediate", "High", "Medium", "Low"
     description: string;
+    address?: string;
     latitude: number;
     longitude: number;
     status: string; // "Pending", "TriageReview", "Dispatched", "Resolved", "Duplicate"
@@ -279,6 +280,7 @@ export interface CreateAssistanceRequest {
     category: string;
     urgency: string;
     description: string;
+    address?: string;
     latitude: number;
     longitude: number;
 }

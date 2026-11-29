@@ -305,7 +305,20 @@ const translations: Record<Language, Record<string, string>> = {
     citizenTitle: "Citizen Emergency Portal",
     citizenSubtitle: "Real-time disaster broadcasts, vulnerable household profiles, and responder feedback.",
     volunteersTitle: "Volunteers & Donor Campaigns",
-    volunteersSubtitle: "Disaster relief appeals, contribution ledgers, and emergency volunteer coordination."
+    volunteersSubtitle: "Disaster relief appeals, contribution ledgers, and emergency volunteer coordination.",
+
+    // Location Picker (Geocoding)
+    locAddressLabel: "Incident / Location Address",
+    locAddressPlaceholder: "e.g. Temple Road, Wellampitiya, Colombo",
+    locFindBtn: "Find Location",
+    locFindingBtn: "Finding...",
+    locUseGpsBtn: "Use GPS",
+    locResolvedBadge: "Coordinates locked",
+    locManualToggle: "Manual coordinates",
+    locEnterAddressFirst: "Enter an address or landmark first to look up coordinates.",
+    locNotFound: "Address not found. Try adding a city/district (e.g. 'Colombo') or enter coordinates manually below.",
+    locGpsUnsupported: "Device GPS is not supported in this browser. Enter coordinates manually below.",
+    locGpsDenied: "Could not access device GPS. Allow location access or enter coordinates manually below."
   },
 
   si: {
@@ -604,7 +617,20 @@ const translations: Record<Language, Record<string, string>> = {
     citizenTitle: "පුරවැසි හදිසි ආපදා ද්වාරය",
     citizenSubtitle: "තථ්‍ය කාලීන ආපදා විකාශන, පීඩාවට පත් පවුල් පැතිකඩ සහ ප්‍රතිචාරක ප්‍රතිපෝෂණ.",
     volunteersTitle: "ස්වේච්ඡා සේවකයන් සහ ආධාර ව්‍යාපාර",
-    volunteersSubtitle: "ආපදා සහන අරමුදල්, පරිත්‍යාග ලෙජර සහ හදිසි ස්වේච්ඡා සම්බන්ධීකරණය."
+    volunteersSubtitle: "ආපදා සහන අරමුදල්, පරිත්‍යාග ලෙජර සහ හදිසි ස්වේච්ඡා සම්බන්ධීකරණය.",
+
+    // Location Picker (Geocoding)
+    locAddressLabel: "ස්ථානයේ ලිපිනය",
+    locAddressPlaceholder: "උදා: පන්සල පාර, වැල්ලම්පිටිය, කොළඹ",
+    locFindBtn: "ස්ථානය සොයන්න",
+    locFindingBtn: "සොයමින්...",
+    locUseGpsBtn: "GPS භාවිතා කරන්න",
+    locResolvedBadge: "ඛණ්ඩාංක තහවුරු විය",
+    locManualToggle: "අතින් ඛණ්ඩාංක ඇතුළත් කරන්න",
+    locEnterAddressFirst: "ඛණ්ඩාංක සෙවීමට පෙර ලිපිනයක් ඇතුළත් කරන්න.",
+    locNotFound: "ලිපිනය සොයාගත නොහැකි විය. නගරය හෝ දිස්ත්‍රික්කය එක් කර නැවත උත්සාහ කරන්න, නැතහොත් අතින් ඛණ්ඩාංක ඇතුළත් කරන්න.",
+    locGpsUnsupported: "මෙම බ්‍රව්සරය GPS සඳහා සහාය නොදක්වයි. අතින් ඛණ්ඩාංක ඇතුළත් කරන්න.",
+    locGpsDenied: "GPS ප්‍රවේශය ලබාගත නොහැකි විය. අතින් ඛණ්ඩාංක ඇතුළත් කරන්න."
   },
 
   ta: {
@@ -903,7 +929,20 @@ const translations: Record<Language, Record<string, string>> = {
     citizenTitle: "குடிமக்கள் அவசர போர்டல்",
     citizenSubtitle: "நிகழ்நேர பேரழிவு எச்சரிக்கைகள், பாதிக்கப்பட்ட குடும்ப சுயவிவரங்கள் மற்றும் பின்னூட்டம்.",
     volunteersTitle: "தன்னார்வலர்கள் மற்றும் நன்கொடை பிரச்சாரங்கள்",
-    volunteersSubtitle: "பேரழிவு நிவாரண நிதி முறையீடுகள், நன்கொடை பதிவேடு மற்றும் அவசர தன்னார்வ ஒருங்கிணைப்பு."
+    volunteersSubtitle: "பேரழிவு நிவாரண நிதி முறையீடுகள், நன்கொடை பதிவேடு மற்றும் அவசர தன்னார்வ ஒருங்கிணைப்பு.",
+
+    // Location Picker (Geocoding)
+    locAddressLabel: "இடம் / முகவரி",
+    locAddressPlaceholder: "எ.கா: கோவில் வீதி, வெள்ளம்பிட்டிய, கொழும்பு",
+    locFindBtn: "இடத்தைக் கண்டறி",
+    locFindingBtn: "தேடுகிறது...",
+    locUseGpsBtn: "GPS பயன்படுத்து",
+    locResolvedBadge: "ஆயத்தொலைவுகள் உறுதிசெய்யப்பட்டன",
+    locManualToggle: "கைமுறை ஆயத்தொலைவுகள்",
+    locEnterAddressFirst: "ஆயத்தொலைவுகளைக் கண்டறிய முதலில் முகவரியை உள்ளிடவும்.",
+    locNotFound: "முகவரி கிடைக்கவில்லை. நகரம் அல்லது மாவட்டத்தைச் சேர்த்து முயற்சிக்கவும், அல்லது கீழே கைமுறையாக உள்ளிடவும்.",
+    locGpsUnsupported: "இந்த உலாவியில் GPS ஆதரிக்கப்படவில்லை. கீழே கைமுறையாக உள்ளிடவும்.",
+    locGpsDenied: "GPS அணுகல் கிடைக்கவில்லை. கீழே கைமுறையாக உள்ளிடவும்."
   }
 };
 

@@ -126,6 +126,32 @@ app.MapPost("/api/ai/translate", async (TranslateBatchRequest request, IGeminiTr
     return Results.Ok(new { translations = results, targetLanguage = targetLang });
 });
 
+app.MapGet("/api/geocode", async (string? address, Guid? requestId, IGeocodingService geocodingService, CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(address) || address.Trim().Length > 300)
+    {
+        return Results.BadRequest(new { message = "A valid address (1-300 characters) is required." });
+    }
+
+    var normalized = address.Trim();
+    var result = await geocodingService.GeocodeAsync(normalized, requestId, ct);
+    if (result is null)
+    {
+        return Results.NotFound(new
+        {
+            message = $"Could not resolve coordinates for '{normalized}'. Try adding a city or district, or enter coordinates manually."
+        });
+    }
+
+    return Results.Ok(new
+    {
+        address = normalized,
+        latitude = result.Latitude,
+        longitude = result.Longitude,
+        provider = result.Provider
+    });
+});
+
 app.Run();
 
 public record TranslateBatchRequest(List<string> Texts, string? TargetLanguage);

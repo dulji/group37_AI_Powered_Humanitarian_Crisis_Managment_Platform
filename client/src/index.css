@@ -80,3 +80,31 @@ button, input, select, textarea {
   outline: 2px solid var(--focus) !important;
   outline-offset: 2px !important;
 }
+
+/* Minimal, sleek horizontal scrollbar for module navigation bar */
+.nav-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nav-scroll:hover {
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.nav-scroll::-webkit-scrollbar {
+  height: 3px;
+}
+
+.nav-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.nav-scroll::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 9999px;
+}
+
+.nav-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: var(--line-strong);
+}

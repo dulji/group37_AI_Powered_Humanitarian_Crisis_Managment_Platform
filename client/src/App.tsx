@@ -60,7 +60,15 @@ export function MainApp() {
       )}
 
       <nav aria-label="Modules" className="border-b border-line bg-surface shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-1.5 sm:gap-2 overflow-x-auto py-2">
+        <div
+          onWheel={(e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.currentTarget.scrollWidth > e.currentTarget.clientWidth) {
+              e.currentTarget.scrollLeft += e.deltaY;
+            }
+          }}
+          className="nav-scroll max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-auto py-2"
+        >
+          <div className="flex items-center gap-1.5 sm:gap-2 w-max mx-auto">
 
           <button
             type="button"
@@ -140,6 +148,7 @@ export function MainApp() {
             <span>{t("tabVolunteers")}</span>
           </button>
 
+          </div>
         </div>
       </nav>
 

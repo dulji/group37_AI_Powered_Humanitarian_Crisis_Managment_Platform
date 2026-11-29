@@ -19,6 +19,7 @@ import {
     ShieldCheck,
 } from "lucide-react";
 import { UndoToast } from "./UndoToast";
+import { LocationPicker } from "./LocationPicker";
 
 const emptyForm: CreateShelterRequest = {
     name: "",
@@ -463,46 +464,18 @@ export function SheltersDashboard() {
                                         />
                                     </div>
 
-                                    <div>
-                                        <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
-                                            Street Address *
-                                        </label>
-                                        <input
-                                            type="text"
-                                            required
-                                            placeholder="e.g. Rajakeeya Mawatha, Colombo 07"
-                                            value={form.address}
-                                            onChange={(e) => setForm({ ...form, address: e.target.value })}
-                                            className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
-                                        />
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
-                                                Latitude
-                                            </label>
-                                            <input
-                                                type="number"
-                                                step="any"
-                                                value={form.latitude}
-                                                onChange={(e) => setForm({ ...form, latitude: Number(e.target.value) })}
-                                                className="w-full h-10 bg-surface font-mono border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
-                                                Longitude
-                                            </label>
-                                            <input
-                                                type="number"
-                                                step="any"
-                                                value={form.longitude}
-                                                onChange={(e) => setForm({ ...form, longitude: Number(e.target.value) })}
-                                                className="w-full h-10 bg-surface font-mono border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
-                                            />
-                                        </div>
-                                    </div>
+                                    <LocationPicker
+                                        required
+                                        label="Street Address"
+                                        placeholder="e.g. Rajakeeya Mawatha, Colombo 07"
+                                        address={form.address}
+                                        onAddressChange={(address) => setForm({ ...form, address })}
+                                        latitude={form.latitude}
+                                        longitude={form.longitude}
+                                        onCoordinatesChange={(latitude, longitude) =>
+                                            setForm({ ...form, latitude, longitude })
+                                        }
+                                    />
 
                                     <div>
                                         <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">

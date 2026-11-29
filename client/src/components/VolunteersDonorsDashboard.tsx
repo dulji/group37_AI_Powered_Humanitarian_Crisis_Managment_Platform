@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { UndoToast } from "./UndoToast";
 import { AccessNotice } from "./AccessNotice";
+import { LocationPicker } from "./LocationPicker";
 
 interface VolunteersDonorsDashboardProps {
   onOpenLogin?: () => void;
@@ -89,6 +90,7 @@ export function VolunteersDonorsDashboard({ onOpenLogin }: VolunteersDonorsDashb
     latitude: 6.9271,
     longitude: 79.8612,
   });
+  const [volunteerAddress, setVolunteerAddress] = useState("");
 
   const fetchData = async () => {
     setLoading(true);
@@ -219,6 +221,7 @@ export function VolunteersDonorsDashboard({ onOpenLogin }: VolunteersDonorsDashb
         latitude: 6.9271,
         longitude: 79.8612,
       });
+      setVolunteerAddress("");
       fetchData();
       setUndoMessage(`Volunteer ${registeredName} registered.`);
       setUndoAction(() => () => {});
@@ -1042,38 +1045,17 @@ export function VolunteersDonorsDashboard({ onOpenLogin }: VolunteersDonorsDashb
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                    Latitude
-                  </label>
-                  <input
-                    type="number"
-                    step="0.0001"
-                    required
-                    value={newVolunteer.latitude}
-                    onChange={(e) =>
-                      setNewVolunteer({ ...newVolunteer, latitude: parseFloat(e.target.value) || 0 })
-                    }
-                    className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                    Longitude
-                  </label>
-                  <input
-                    type="number"
-                    step="0.0001"
-                    required
-                    value={newVolunteer.longitude}
-                    onChange={(e) =>
-                      setNewVolunteer({ ...newVolunteer, longitude: parseFloat(e.target.value) || 0 })
-                    }
-                    className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
-                  />
-                </div>
-              </div>
+              <LocationPicker
+                label="Base Location / Address"
+                placeholder="e.g. Kolonnawa, Colombo"
+                address={volunteerAddress}
+                onAddressChange={setVolunteerAddress}
+                latitude={newVolunteer.latitude}
+                longitude={newVolunteer.longitude}
+                onCoordinatesChange={(latitude, longitude) =>
+                  setNewVolunteer({ ...newVolunteer, latitude, longitude })
+                }
+              />
 
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
                 <button

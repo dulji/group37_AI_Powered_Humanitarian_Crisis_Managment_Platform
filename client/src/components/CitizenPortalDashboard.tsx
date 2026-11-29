@@ -26,6 +26,7 @@ import {
   Globe,
 } from "lucide-react";
 import { UndoToast } from "./UndoToast";
+import { LocationPicker } from "./LocationPicker";
 
 // Authentic fallback data for seamless testing prior to Member 5 branch merge
 const INITIAL_MOCK_ALERTS: PublicAlert[] = [
@@ -963,19 +964,18 @@ export const CitizenPortalDashboard: React.FC = () => {
             <form onSubmit={handleSaveProfile} className="space-y-4">
               {profileStep === 1 ? (
                 <>
-                  <div>
-                    <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                      Residential Address *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. 42/B Temple Road, Wellampitiya"
-                      value={profileForm.address}
-                      onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })}
-                      className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
-                    />
-                  </div>
+                  <LocationPicker
+                    required
+                    label="Residential Address"
+                    placeholder="e.g. 42/B Temple Road, Wellampitiya, Colombo"
+                    address={profileForm.address || ""}
+                    onAddressChange={(address) => setProfileForm({ ...profileForm, address })}
+                    latitude={profileForm.latitude ?? 6.9271}
+                    longitude={profileForm.longitude ?? 79.8612}
+                    onCoordinatesChange={(latitude, longitude) =>
+                      setProfileForm({ ...profileForm, latitude, longitude })
+                    }
+                  />
 
                   <div className="grid grid-cols-2 gap-3.5">
                     <div>
@@ -1044,43 +1044,6 @@ export const CitizenPortalDashboard: React.FC = () => {
                       className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
                     />
                   </div>
-
-                  <div className="grid grid-cols-2 gap-3.5">
-                    <div>
-                      <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                        Latitude
-                      </label>
-                      <input
-                        type="number"
-                        step="0.0001"
-                        value={profileForm.latitude}
-                        onChange={(e) =>
-                          setProfileForm({
-                            ...profileForm,
-                            latitude: parseFloat(e.target.value) || 0,
-                          })
-                        }
-                        className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
-                        Longitude
-                      </label>
-                      <input
-                        type="number"
-                        step="0.0001"
-                        value={profileForm.longitude}
-                        onChange={(e) =>
-                          setProfileForm({
-                            ...profileForm,
-                            longitude: parseFloat(e.target.value) || 0,
-                          })
-                        }
-                        className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3.5 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
-                      />
-                    </div>
-                  </div>
                 </>
               ) : (
                 /* STEP 2: REVIEW */
@@ -1090,6 +1053,9 @@ export const CitizenPortalDashboard: React.FC = () => {
                       Please verify your household triage details:
                     </p>
                     <p className="text-base font-bold text-fg">{profileForm.address}</p>
+                    <p className="text-xs font-mono text-muted">
+                      GPS: {(profileForm.latitude ?? 0).toFixed(4)}, {(profileForm.longitude ?? 0).toFixed(4)}
+                    </p>
                     <p className="text-xs text-muted">
                       <strong className="text-fg">Household size:</strong> {profileForm.householdSize} persons
                     </p>
