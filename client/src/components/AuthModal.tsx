@@ -1,137 +1,308 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
-import { X, Lock, Mail, ShieldAlert } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
+import { X, Lock, Mail, ShieldAlert, Eye, EyeOff, User, Phone, HeartHandshake } from "lucide-react";
 
 interface AuthModalProps {
-    isOpen: boolean;
-    onClose: () => void;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
-    const { login, quickLogin, error } = useAuth();
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [loading, setLoading] = useState(false);
+  const { login, register, error } = useAuth();
+  const { t } = useLanguage();
+  const [mode, setMode] = useState<"signin" | "register">("signin");
+  
+  // Form states
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [role, setRole] = useState<"Citizen" | "Volunteer">("Citizen");
+  
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-    if (!isOpen) return null;
+  const resetForm = () => {
+    setEmail("");
+    setPassword("");
+    setFirstName("");
+    setLastName("");
+    setPhoneNumber("");
+    setShowPassword(false);
+  };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-        try {
-            await login(email, password);
-            onClose();
-        } catch {
-            // Error handled by AuthContext
-        } finally {
-            setLoading(false);
-        }
-    };
+  // Reset form whenever modal closes or opens fresh
+  useEffect(() => {
+    if (!isOpen) {
+      resetForm();
+      setMode("signin");
+    }
+  }, [isOpen]);
 
-    const handleQuick = async (role: "admin" | "manager" | "responder") => {
-        setLoading(true);
-        try {
-            await quickLogin(role);
-            onClose();
-        } catch {
-            // Handled
-        } finally {
-            setLoading(false);
-        }
-    };
+  if (!isOpen) return null;
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
-                <button
-                    onClick={onClose}
-                    className="absolute top-5 right-5 text-gray-400 hover:text-white"
-                >
-                    <X className="h-5 w-5" />
-                </button>
+  const handleClose = () => {
+    resetForm();
+    onClose();
+  };
 
-                <div className="flex items-center space-x-3 mb-4">
-                    <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center">
-                        <ShieldAlert className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                        <h2 className="text-lg font-bold text-white">Crisis Management Sign In</h2>
-                        <p className="text-xs text-gray-400">Secure JWT Authentication</p>
-                    </div>
-                </div>
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      if (mode === "signin") {
+        await login(email, password);
+      } else {
+        await register({
+          email,
+          password,
+          firstName,
+          lastName,
+          phoneNumber: phoneNumber.trim() || undefined,
+          role,
+        });
+      }
+      resetForm();
+      onClose();
+    } catch {
+      // Handled by AuthContext
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                {error && (
-                    <div className="mb-4 p-3 bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs rounded-xl">
-                        {error}
-                    </div>
-                )}
+  const switchMode = (newMode: "signin" | "register") => {
+    setMode(newMode);
+    setPassword(""); // Never carry over password between modes
+  };
 
-                <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-300 mb-1">Email</label>
-                        <div className="relative">
-                            <Mail className="h-4 w-4 text-gray-500 absolute left-3 top-3" />
-                            <input
-                                type="email"
-                                required
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder="user@crisis.org"
-                                className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2.5 text-white focus:outline-none focus:border-sky-500"
-                            />
-                        </div>
-                    </div>
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto"
+    >
+      <div className="bg-surface border border-line w-full max-w-md p-6 sm:p-7 rounded-2xl shadow-2xl relative text-fg font-ui space-y-5 my-8">
+        {/* Close Button */}
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Close"
+          className="absolute top-5 right-5 text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface-subtle transition cursor-pointer"
+        >
+          <X className="h-5 w-5" />
+        </button>
 
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-300 mb-1">Password</label>
-                        <div className="relative">
-                            <Lock className="h-4 w-4 text-gray-500 absolute left-3 top-3" />
-                            <input
-                                type="password"
-                                required
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="••••••••"
-                                className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2.5 text-white focus:outline-none focus:border-sky-500"
-                            />
-                        </div>
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-sky-500/20 text-sm transition"
-                    >
-                        {loading ? "Signing In..." : "Sign In with Password"}
-                    </button>
-                </form>
-
-                <div className="mt-5 pt-4 border-t border-gray-800">
-                    <p className="text-[11px] text-gray-400 text-center uppercase tracking-wider font-semibold mb-2">
-                        1-Click Test Accounts (From Seeder)
-                    </p>
-                    <div className="grid grid-cols-3 gap-2 text-xs">
-                        <button
-                            onClick={() => handleQuick("admin")}
-                            className="p-2 bg-gray-800 hover:bg-gray-750 border border-gray-700 rounded-lg text-sky-400 font-semibold truncate"
-                        >
-                            SuperAdmin
-                        </button>
-                        <button
-                            onClick={() => handleQuick("manager")}
-                            className="p-2 bg-gray-800 hover:bg-gray-750 border border-gray-700 rounded-lg text-indigo-400 font-semibold truncate"
-                        >
-                            CrisisManager
-                        </button>
-                        <button
-                            onClick={() => handleQuick("responder")}
-                            className="p-2 bg-gray-800 hover:bg-gray-750 border border-gray-700 rounded-lg text-emerald-400 font-semibold truncate"
-                        >
-                            Responder
-                        </button>
-                    </div>
-                </div>
-            </div>
+        {/* Modal Header */}
+        <div className="flex items-center gap-3 pb-3 border-b border-line">
+          <div className="h-10 w-10 bg-accent/10 border border-accent/20 rounded-lg flex items-center justify-center shrink-0 text-accent">
+            <ShieldAlert className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 id="auth-modal-title" className="text-xl font-extrabold text-fg">
+              {mode === "signin" ? t("authSignInTitle") : t("authRegisterTitle")}
+            </h2>
+            <p className="text-xs text-muted">
+              {mode === "signin"
+                ? "Secure role-based incident operations"
+                : "Register for relief assistance or field volunteering"}
+            </p>
+          </div>
         </div>
-    );
+
+        {/* Error Display */}
+        {error && (
+          <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-600 rounded-lg text-xs font-semibold">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+          {/* Registration-only fields */}
+          {mode === "register" && (
+            <>
+              {/* Account Type Selector */}
+              <div>
+                <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+                  Registering As:
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRole("Citizen")}
+                    className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                      role === "Citizen"
+                        ? "bg-accent/10 border-accent text-accent font-bold shadow-xs"
+                        : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
+                    }`}
+                  >
+                    <User className="h-3.5 w-3.5" />
+                    <span>Citizen (Victim / Resident)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRole("Volunteer")}
+                    className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                      role === "Volunteer"
+                        ? "bg-accent/10 border-accent text-accent font-bold shadow-xs"
+                        : "bg-surface border-line text-muted hover:text-fg hover:bg-surface-subtle"
+                    }`}
+                  >
+                    <HeartHandshake className="h-3.5 w-3.5" />
+                    <span>Volunteer (Field Helper)</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Name Fields */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="reg-first-name" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+                    First Name *
+                  </label>
+                  <input
+                    id="reg-first-name"
+                    type="text"
+                    required
+                    autoComplete="given-name"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="Kasun"
+                    className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="reg-last-name" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+                    Last Name *
+                  </label>
+                  <input
+                    id="reg-last-name"
+                    type="text"
+                    required
+                    autoComplete="family-name"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Perera"
+                    className="w-full h-10 bg-surface border border-line-strong rounded-lg px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                  />
+                </div>
+              </div>
+
+              {/* Phone Field */}
+              <div>
+                <label htmlFor="reg-phone" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+                  Phone Number (Optional)
+                </label>
+                <div className="relative">
+                  <Phone className="h-4 w-4 text-muted absolute left-3.5 top-3" />
+                  <input
+                    id="reg-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    placeholder="+94 77 123 4567"
+                    className="w-full h-10 bg-surface border border-line-strong rounded-lg pl-10 pr-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Email Field */}
+          <div>
+            <label htmlFor="auth-email" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+              Email Address *
+            </label>
+            <div className="relative">
+              <Mail className="h-4 w-4 text-muted absolute left-3.5 top-3" />
+              <input
+                id="auth-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@crisis.org"
+                className="w-full h-10 bg-surface border border-line-strong rounded-lg pl-10 pr-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+              />
+            </div>
+          </div>
+
+          {/* Password Field */}
+          <div>
+            <label htmlFor="auth-pass" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+              Password * {mode === "register" && <span className="text-[11px] font-normal text-muted">(min. 6 chars)</span>}
+            </label>
+            <div className="relative">
+              <Lock className="h-4 w-4 text-muted absolute left-3.5 top-3" />
+              <input
+                id="auth-pass"
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={6}
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full h-10 bg-surface border border-line-strong rounded-lg pl-10 pr-10 text-sm text-fg font-mono focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2.5 top-2.5 text-muted hover:text-fg p-1 rounded-md cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full h-11 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-sm rounded-lg shadow-xs hover:shadow transition mt-3 flex items-center justify-center cursor-pointer"
+          >
+            {loading
+              ? mode === "signin"
+                ? "Authenticating..."
+                : "Creating account..."
+              : mode === "signin"
+              ? t("authSubmitLogin")
+              : t("authSubmitRegister")}
+          </button>
+        </form>
+
+        {/* Toggle between Sign In and Register */}
+        <div className="pt-3 border-t border-line text-center text-xs text-muted">
+          {mode === "signin" ? (
+            <p>
+              {t("authNoAccount")}{" "}
+              <button
+                type="button"
+                onClick={() => switchMode("register")}
+                className="text-accent font-bold hover:underline cursor-pointer ml-1"
+              >
+                {t("authRegisterLink")}
+              </button>
+            </p>
+          ) : (
+            <p>
+              {t("authHaveAccount")}{" "}
+              <button
+                type="button"
+                onClick={() => switchMode("signin")}
+                className="text-accent font-bold hover:underline cursor-pointer ml-1"
+              >
+                {t("authLoginLink")}
+              </button>
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 };

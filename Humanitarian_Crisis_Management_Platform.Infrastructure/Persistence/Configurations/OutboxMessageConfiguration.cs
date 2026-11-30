@@ -15,7 +15,7 @@ public class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage
         builder.Property(x => x.Payload).IsRequired();
         builder.Property(x => x.Status).IsRequired().HasMaxLength(30);
         builder.Property(x => x.LastError).HasMaxLength(2000);
-        // The worker looks for pending rows, oldest first
+        
         builder.HasIndex(x => new { x.Status, x.CreatedAt });
     }
 }

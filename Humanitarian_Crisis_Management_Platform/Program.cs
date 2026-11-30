@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Humanitarian_Crisis_Management_Platform.Application.Common.Interfaces;
 using Humanitarian_Crisis_Management_Platform.Infrastructure;
 using Humanitarian_Crisis_Management_Platform.Infrastructure.Modules;
 using Humanitarian_Crisis_Management_Platform.Middleware;
@@ -16,7 +17,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:3000")
+        policy.WithOrigins("http://localhost:5173", "http://localhost:5174", "http://localhost:5175","http://localhost:3000")
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -107,4 +108,50 @@ using (var scope = app.Services.CreateScope())
     await seeder.SeedAsync();
 }
 
+app.MapGet("/api/system/status", (IConfiguration config) =>
+{
+    var hasGemini = !string.IsNullOrWhiteSpace(config["Gemini:ApiKey"]);
+    return Results.Ok(new { isAiLive = hasGemini, online = true });
+});
+
+app.MapPost("/api/ai/translate", async (TranslateBatchRequest request, IGeminiTranslationService translationService, CancellationToken ct) =>
+{
+    if (request.Texts == null || request.Texts.Count == 0)
+    {
+        return Results.BadRequest(new { message = "At least one text string is required for translation." });
+    }
+
+    var targetLang = request.TargetLanguage ?? "en";
+    var results = await translationService.TranslateBatchAsync(request.Texts, targetLang, ct);
+    return Results.Ok(new { translations = results, targetLanguage = targetLang });
+});
+
+app.MapGet("/api/geocode", async (string? address, Guid? requestId, IGeocodingService geocodingService, CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(address) || address.Trim().Length > 300)
+    {
+        return Results.BadRequest(new { message = "A valid address (1-300 characters) is required." });
+    }
+
+    var normalized = address.Trim();
+    var result = await geocodingService.GeocodeAsync(normalized, requestId, ct);
+    if (result is null)
+    {
+        return Results.NotFound(new
+        {
+            message = $"Could not resolve coordinates for '{normalized}'. Try adding a city or district, or enter coordinates manually."
+        });
+    }
+
+    return Results.Ok(new
+    {
+        address = normalized,
+        latitude = result.Latitude,
+        longitude = result.Longitude,
+        provider = result.Provider
+    });
+});
+
 app.Run();
+
+public record TranslateBatchRequest(List<string> Texts, string? TargetLanguage);

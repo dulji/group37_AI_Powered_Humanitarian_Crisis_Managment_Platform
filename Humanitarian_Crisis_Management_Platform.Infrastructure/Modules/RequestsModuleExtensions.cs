@@ -1,3 +1,5 @@
+using Humanitarian_Crisis_Management_Platform.Application.Features.AssistanceRequests;
+using Humanitarian_Crisis_Management_Platform.Application.Features.CrisisEvents;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,8 +13,8 @@ public static class RequestsModuleExtensions
 {
     public static IServiceCollection AddRequestsModule(this IServiceCollection services, IConfiguration configuration)
     {
-        // Member 2: Register your repositories, services, and validation handlers here
+        services.AddScoped<IAssistanceRequestService, AssistanceRequestService>();
+        services.AddScoped<ICrisisEventService, CrisisEventService>();
         return services;
     }
 }
-

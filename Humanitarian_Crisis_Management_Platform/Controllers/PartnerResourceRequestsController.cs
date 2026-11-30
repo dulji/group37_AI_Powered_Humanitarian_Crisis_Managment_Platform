@@ -1,5 +1,6 @@
-﻿using Humanitarian_Crisis_Management_Platform.Application.Resources.DTOs;
+using Humanitarian_Crisis_Management_Platform.Application.Resources.DTOs;
 using Humanitarian_Crisis_Management_Platform.Application.Resources.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 
@@ -7,6 +8,7 @@ namespace Humanitarian_Crisis_Management_Platform.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class PartnerResourceRequestsController : ControllerBase
     {
         private readonly IPartnerResourceRequestService _requestService;
@@ -19,6 +21,7 @@ namespace Humanitarian_Crisis_Management_Platform.Controllers
 
         // POST: api/PartnerResourceRequests
         [HttpPost]
+        [Authorize(Roles = "SuperAdmin,CrisisManager,ShelterManager,FieldResponder")]
         public async Task<IActionResult> CreateRequest(
             [FromBody] CreatePartnerResourceRequestDto dto)
         {
@@ -36,6 +39,7 @@ namespace Humanitarian_Crisis_Management_Platform.Controllers
 
         // PUT: api/PartnerResourceRequests/{id}/review
         [HttpPut("{id:guid}/review")]
+        [Authorize(Roles = "SuperAdmin,CrisisManager")]
         public async Task<IActionResult> ReviewRequest(
             Guid id,
             [FromBody] ReviewPartnerResourceRequestDto dto)

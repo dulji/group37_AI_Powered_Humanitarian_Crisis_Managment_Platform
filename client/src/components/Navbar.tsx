@@ -1,119 +1,164 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { ShieldAlert, LogOut, LogIn, ChevronDown } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
+import { LogOut, LogIn, Languages, Sun, Moon, User } from "lucide-react";
 
 interface NavbarProps {
-    onOpenLogin: () => void;
+  onOpenLogin: () => void;
+}
+
+const THEME_STORAGE_KEY = "crisissync_theme";
+
+function getInitialTheme(): boolean {
+  if (typeof window === "undefined") return false;
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === "dark") return true;
+  if (saved === "light") return false;
+  const attr = document.documentElement.getAttribute("data-theme");
+  if (attr === "dark") return true;
+  if (attr === "light") return false;
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
-    const { user, isAuthenticated, logout, quickLogin } = useAuth();
-    const [dropdownOpen, setDropdownOpen] = useState(false);
+  const { user, isAuthenticated, logout } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
+  const [isDark, setIsDark] = useState<boolean>(getInitialTheme);
 
-    return (
-        <header className="bg-gray-900 border-b border-gray-800 sticky top-0 z-40 backdrop-blur-md bg-opacity-90">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+  useEffect(() => {
+    const root = document.documentElement;
+    const theme = isDark ? "dark" : "light";
+    root.setAttribute("data-theme", theme);
+    root.classList.toggle("dark", isDark);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [isDark]);
 
-                {/* Brand / Logo */}
-                <div className="flex items-center space-x-3">
-                    <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
-                        <ShieldAlert className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                        <div className="flex items-center space-x-2">
-                            <span className="font-extrabold text-lg text-white tracking-tight">CrisisSync</span>
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/30">
-                                Group 37
-                            </span>
-                        </div>
-                        <p className="text-xs text-gray-400 hidden sm:block">AI-Powered Humanitarian Crisis Management</p>
-                    </div>
-                </div>
+  const toggleTheme = () => {
+    setIsDark((prev) => !prev);
+  };
 
-                {/* Right Side: Quick Login & Profile */}
-                <div className="flex items-center space-x-3">
-                    {/* Quick-Switch Role Buttons */}
-                    <div className="hidden md:flex items-center space-x-1.5 bg-gray-800/80 p-1 rounded-lg border border-gray-700/60 text-xs">
-                        <span className="text-gray-400 px-2 font-medium">Quick Role:</span>
-                        <button
-                            onClick={() => quickLogin("admin")}
-                            className={`px-2.5 py-1 rounded transition-colors ${user?.role === "SuperAdmin"
-                                    ? "bg-sky-500 text-white font-bold"
-                                    : "text-gray-300 hover:text-white hover:bg-gray-700"
-                                }`}
-                        >
-                            SuperAdmin
-                        </button>
-                        <button
-                            onClick={() => quickLogin("manager")}
-                            className={`px-2.5 py-1 rounded transition-colors ${user?.role === "CrisisManager"
-                                    ? "bg-indigo-500 text-white font-bold"
-                                    : "text-gray-300 hover:text-white hover:bg-gray-700"
-                                }`}
-                        >
-                            CrisisManager
-                        </button>
-                        <button
-                            onClick={() => quickLogin("responder")}
-                            className={`px-2.5 py-1 rounded transition-colors ${user?.role === "ReliefCoordinator"
-                                    ? "bg-emerald-500 text-white font-bold"
-                                    : "text-gray-300 hover:text-white hover:bg-gray-700"
-                                }`}
-                        >
-                            Responder
-                        </button>
-                    </div>
-
-                    {/* User Session Info / Login Button */}
-                    {isAuthenticated && user ? (
-                        <div className="relative">
-                            <button
-                                onClick={() => setDropdownOpen(!dropdownOpen)}
-                                className="flex items-center space-x-3 bg-gray-800 hover:bg-gray-750 px-3 py-1.5 rounded-xl border border-gray-700 text-sm transition"
-                            >
-                                <div className="h-7 w-7 rounded-full bg-sky-600/30 text-sky-400 border border-sky-500/40 flex items-center justify-center font-bold text-xs">
-                                    {user.email.charAt(0).toUpperCase()}
-                                </div>
-                                <div className="text-left hidden sm:block">
-                                    <p className="text-xs font-semibold text-gray-200">{user.email}</p>
-                                    <p className="text-[10px] text-sky-400 uppercase tracking-wider font-mono">{user.role}</p>
-                                </div>
-                                <ChevronDown className="h-4 w-4 text-gray-400" />
-                            </button>
-
-                            {dropdownOpen && (
-                                <div className="absolute right-0 mt-2 w-56 rounded-xl bg-gray-800 border border-gray-700 shadow-xl py-1 text-sm z-50">
-                                    <div className="px-4 py-2 border-b border-gray-700">
-                                        <p className="text-xs text-gray-400">Signed in as</p>
-                                        <p className="text-xs font-bold text-white truncate">{user.email}</p>
-                                        <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                                            {user.role}
-                                        </span>
-                                    </div>
-                                    <button
-                                        onClick={() => {
-                                            setDropdownOpen(false);
-                                            logout();
-                                        }}
-                                        className="w-full text-left px-4 py-2 text-rose-400 hover:bg-gray-700/60 flex items-center space-x-2 transition"
-                                    >
-                                        <LogOut className="h-4 w-4" />
-                                        <span>Sign Out</span>
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    ) : (
-                        <button
-                            onClick={onOpenLogin}
-                            className="flex items-center space-x-2 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-md shadow-sky-500/25 transition"
-                        >
-                            <LogIn className="h-4 w-4" />
-                            <span>Sign In</span>
-                        </button>
-                    )}
-                </div>
+  return (
+    <header className="bg-surface border-b border-line sticky top-0 z-40 text-fg shadow-xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[60px] flex flex-wrap items-center justify-between gap-4 py-2">
+        {/* Brand / Logo */}
+        <div className="flex items-center gap-2.5">
+          <svg
+            viewBox="0 0 24 24"
+            className="h-12 w-12 shrink-0 text-accent"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M12 8v8M8 12h8"
+              stroke="var(--fg)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+          </svg>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-extrabold text-xl tracking-tight text-fg">
+                Saven
+              </span>
             </div>
-        </header>
-    );
+            <p className="text-xs text-muted hidden sm:block">
+              {t("brandSubtitle")}
+            </p>
+          </div>
+        </div>
+
+        {/* Controls: Language, Theme, Auth */}
+        <div className="flex items-center gap-2.5 flex-wrap">
+          {/* Language Switcher */}
+          <div className="flex items-center rounded-lg border border-line bg-surface-subtle p-0.5 text-xs font-semibold">
+            <Languages className="h-3.5 w-3.5 text-muted mx-1.5" />
+            <button
+              type="button"
+              onClick={() => setLanguage("en")}
+              className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                language === "en"
+                  ? "bg-surface text-fg shadow-xs font-bold"
+                  : "text-muted hover:text-fg"
+              }`}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage("si")}
+              className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                language === "si"
+                  ? "bg-surface text-fg shadow-xs font-bold"
+                  : "text-muted hover:text-fg"
+              }`}
+            >
+              සිංහල
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage("ta")}
+              className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                language === "ta"
+                  ? "bg-surface text-fg shadow-xs font-bold"
+                  : "text-muted hover:text-fg"
+              }`}
+            >
+              தமிழ்
+            </button>
+          </div>
+
+          {/* Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className="h-9 px-2.5 bg-surface border border-line rounded-lg text-fg hover:bg-surface-subtle flex items-center gap-1.5 text-xs font-semibold shadow-xs transition cursor-pointer"
+          >
+            {isDark ? <Sun className="h-4 w-4 text-accent" /> : <Moon className="h-4 w-4 text-muted" />}
+            <span className="hidden md:inline">{isDark ? t("lightMode") : t("darkMode")}</span>
+          </button>
+
+          {/* Auth Action & Active User Profile */}
+          {isAuthenticated ? (
+            <div className="flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-surface-subtle border border-line rounded-lg text-xs">
+                <User className="h-3.5 w-3.5 text-accent" />
+                <span className="font-semibold text-fg">{user?.email}</span>
+                <span className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 bg-surface border border-line rounded text-muted">
+                  {user?.role}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={logout}
+                title="Sign out of Saven"
+                className="h-9 px-3 bg-surface border border-line rounded-lg text-fg hover:bg-surface-subtle flex items-center gap-1.5 text-xs font-semibold shadow-xs transition cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5 text-muted" />
+                <span>{t("logOut")}</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className="h-9 px-4 bg-accent hover:bg-accent-hover text-on-accent rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span>{t("logIn")}</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
 };
