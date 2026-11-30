@@ -59,7 +59,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
             />
             <path
               d="M12 8v8M8 12h8"
-              stroke="#FFFFFF"
+              stroke="var(--fg)"
               strokeWidth="1.2"
               strokeLinecap="round"
             />

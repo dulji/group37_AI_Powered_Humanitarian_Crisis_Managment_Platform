@@ -129,7 +129,7 @@ export const CrisesRequestsDashboard: React.FC = () => {
 
     const [subTab, setSubTab] = useState<"triage" | "crises">("triage");
 
-    const [crises] = useState<CrisisEvent[]>(INITIAL_CRISES);
+    const [crises, setCrises] = useState<CrisisEvent[]>(INITIAL_CRISES);
     const [requests, setRequests] = useState<AssistanceRequest[]>(INITIAL_REQUESTS);
     const [selectedUrgency, setSelectedUrgency] = useState<string>("ALL");
     const [loading, setLoading] = useState(false);
@@ -181,12 +181,40 @@ export const CrisesRequestsDashboard: React.FC = () => {
         user?.role === "ShelterManager";
 
     const fetchRequests = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const cRes = await apiClient.get<Array<{
+                id: string;
+                name: string;
+                type: string;
+                country?: string;
+                location?: string;
+                severity?: string;
+                startedAt: string;
+                status: string;
+                activeRequestsCount?: number;
+            }>>("/CrisisEvents");
+            if (cRes.data && cRes.data.length > 0) {
+                setCrises(cRes.data.map((c) => ({
+                    id: c.id,
+                    name: c.name,
+                    type: c.type,
+                    severity: c.severity || (c.status === "Active" ? "Level 3 - Active Incident" : c.status),
+                    location: c.location || c.country || "Sri Lanka",
+                    startedAt: c.startedAt,
+                    status: c.status,
+                    activeRequestsCount: c.activeRequestsCount ?? 0,
+                })));
+            }
+        } catch {
+            // Keep INITIAL_CRISES fallback if endpoint has no seeded crises
+        }
+
         if (!canViewTriageQueue) {
             setLoading(false);
             return;
         }
-        setLoading(true);
-        setError(null);
         try {
             const res = await apiClient.get<AssistanceRequest[]>("/AssistanceRequests");
             if (res.data && res.data.length > 0) {
@@ -210,26 +238,34 @@ export const CrisesRequestsDashboard: React.FC = () => {
             return;
         }
 
+        let createdFromApi: AssistanceRequest | null = null;
         try {
-            await apiClient.post("/AssistanceRequests", newRequest);
+            const res = await apiClient.post<{ id?: string; request?: AssistanceRequest }>("/AssistanceRequests", newRequest);
+            if (res.data?.request) {
+                createdFromApi = { ...res.data.request, address: newRequest.address };
+            }
         } catch {
             // Local fallback
         } finally {
-            const localReq: AssistanceRequest = {
+            const savedReq: AssistanceRequest = createdFromApi ?? {
                 id: `req-${Date.now()}`,
                 ...newRequest,
                 status: "Pending",
                 priority: newRequest.urgency === "Immediate" ? 95 : newRequest.urgency === "High" ? 80 : 50,
                 isPossibleDuplicate: false,
             };
-            setRequests((prev) => [localReq, ...prev]);
+            setRequests((prev) => [savedReq, ...prev]);
             setIsModalOpen(false);
             setStep(1);
-            setUndoMessage(`Assistance request registered for [${newRequest.category}]. Priority queue updated.`);
+            setUndoMessage(
+                savedReq.isPossibleDuplicate
+                    ? `Assistance request logged (AI flagged possible duplicate, Priority ${savedReq.priority}).`
+                    : `Assistance request registered for [${savedReq.category}] (AI Priority ${savedReq.priority}).`
+            );
             setUndoAction(() => () => { });
             setNewRequest({
                 citizenId: user?.userId || crypto.randomUUID(),
-                crisisEventId: INITIAL_CRISES[0].id,
+                crisisEventId: crises[0]?.id || INITIAL_CRISES[0].id,
                 category: "Evacuation",
                 urgency: "Immediate",
                 description: "",
@@ -240,7 +276,15 @@ export const CrisesRequestsDashboard: React.FC = () => {
         }
     };
 
-    const handleUpdateStatus = (id: string, newStatus: string) => {
+    const handleUpdateStatus = async (id: string, newStatus: string) => {
+        const isGuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+        if (isGuid) {
+            try {
+                await apiClient.patch(`/AssistanceRequests/${id}/status`, { status: newStatus });
+            } catch {
+                // Keep responsive UI fallback if backend is unreachable
+            }
+        }
         setRequests((prev) =>
             prev.map((r) => (r.id === id ? { ...r, status: newStatus } : r))
         );
