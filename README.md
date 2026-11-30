@@ -125,13 +125,3 @@ The following accounts are automatically seeded on startup by `DbInitializer.cs`
 - **Volunteers, Donors & Metrics:** `/api/volunteers`, `/api/volunteer-tasks`, `/api/donors`, `/api/campaigns`, `/api/donations` (auto AML flag ≥ LKR 100,000), `/api/metrics`
 - **Minimal Utility Endpoints:** `GET /api/system/status`, `POST /api/ai/translate`, `GET /api/geocode?address=...` (OpenStreetMap Nominatim + SQL Server cache)
 
----
-
-## 6. Known Limitations
-
-1. **Development Database:** Configured for SQL Server LocalDB (`(localdb)\mssqllocaldb`); production deployment would require a managed SQL Server instance and externalised secret management.
-2. **Refresh Token Storage:** Refresh tokens are stored in plain text in the `RefreshTokens` table; hashing refresh tokens at rest is recommended for production hardening.
-3. **External Service Quotas & Fallbacks:** Free-tier Gemini API keys are subject to rate limits and latency; when unavailable, the rule-based keyword scorer does not interpret complex negation or context.
-4. **Email Delivery in Local Mode:** Without `Smtp:Host` configured, notifications are logged via `LoggingEmailSender` rather than sending live external emails.
-5. **No Payment Gateway or IoT Hardware:** Monetary donations are recorded in a verified compliance ledger without live card-clearing integration.
-6. **Module Boundary Enforcement:** Cross-module ID-only boundaries (Rule 1) are enforced by team convention across the shared `AppDbContext` rather than separate compiled module assemblies.
